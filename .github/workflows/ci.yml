@@ -1,0 +1,47 @@
+name: ActionCert CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      CUDA_VISIBLE_DEVICES: "-1"
+      ELAN_NO_UPDATE: "1"
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan & Lean 4.37.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build Pure-Init Lean 4.37.0 tower & check golden vectors
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd lean
+          lake build
+          lake env lean -D warningAsError=true -D warn.sorry=true VerifyAxioms.lean
+          lake env lean -D warningAsError=true -D warn.sorry=true Challenge.lean
+          lake env lean --run EmitGoldenVectors.lean --stdout | diff -u ../artifacts/golden_vectors.json -
+
+      - name: Set up Python 3.12 & uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Run ruff, pytest, parity, Dual-TCB & verify_all
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run --no-project --with ruff ruff check --no-cache python/ scripts/
+          uv run --no-project --with pytest pytest python/tests/ -v -p no:cacheprovider
+          python3 -B python/verify_parity.py --strict
+          python3 -B scripts/trust_audit.py --self-test --pretty
+          python3 -B scripts/verify_all.py --strict --skip-lean-build

@@ -1,0 +1,63 @@
+{
+  "ok": true,
+  "lean_check_level": "KERNEL_PARANOID",
+  "paranoid": true,
+  "palomar_ready": true,
+  "check_ux": true,
+  "kernels_passed": [
+    "con-leche",
+    "con-ron",
+    "lean-kernel-challenge",
+    "leanchecker-paranoid",
+    "nanoda_bin"
+  ],
+  "kernels_skipped": [
+    "lean4lean:incompatible_olean_header_v4.37.0"
+  ],
+  "include_staging": true,
+  "online": false,
+  "total_repos": 1,
+  "failed_repos": 0,
+  "repos": [
+    {
+      "repo": "actioncert-frontier",
+      "staging": true,
+      "repo_verified": true,
+      "doi_synced": true,
+      "sha256_policy": "full",
+      "sha256_verified": true,
+      "sha256_count": 61,
+      "sha256_written": true,
+      "ux_checked": true,
+      "ux_clean": true,
+      "readme_bytes": 8790,
+      "readme_badges": 5,
+      "readme_max_para_words": 46,
+      "llms_txt_bytes": 2271,
+      "lean_lexical_clean": true,
+      "lean_total_files": 25,
+      "lean_pos_files": 13,
+      "lean_neg_files": 12,
+      "lean_pos_theorems": 456,
+      "comparator_hash": "008be71a89dca00cf3d2f5c1710f2a5c82d0d55e76c3d95424ece05b8593baf6",
+      "kernels_passed": [
+        "con-leche",
+        "con-ron",
+        "lean-kernel-challenge",
+        "leanchecker-paranoid",
+        "nanoda_bin"
+      ],
+      "kernels_skipped": [
+        "lean4lean:incompatible_olean_header_v4.37.0"
+      ],
+      "paranoid_checked_files": 1,
+      "paranoid_theorems_checked": 37,
+      "palomar_ready": true,
+      "tex_files": 0,
+      "tex_thm_envs": 0,
+      "version": "1.0.0",
+      "violations": []
+    }
+  ],
+  "site_violations": []
+}

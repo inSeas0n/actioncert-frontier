@@ -1,0 +1,205 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "ActionCert: Pure-Init Lean 4.37.0 Verification of Reconfigurable Action Theories for Dynamically Composable Agent Harnesses (arXiv:2611.12300)"
+  description: >-
+    Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 sorry, 0 native_decide) formal verification
+    and zero-dependency Python reference evaluator for Jianmin Ji (arXiv:2611.12300),
+    "Reconfigurable Action Theories: A Formal Foundation for Dynamically Composable Agent
+    Harnesses" (Artificial Intelligence, 2026). Consumes verbatim vendored `ConstellationCore
+    v1.5.0` across 4 pillars (`CertComb`, `PairwiseWitness`, `Protocol`, `WireJson`; 16 canon
+    references, `0` duplicate candidates) to formalize the complete 6-theorem RAT tower: T1
+    fixed-module equivalence (Prop. 1 & Cor. 1), T2 acyclic static closure uniqueness and
+    constructive successor evaluation (Props. 2-3), T3 independent extension projection
+    preservation (Def. 5, Lem. 1, Thm. 1 + Sec. 5.3 shared-policy blocker), T4 read-only
+    interface extension preservation (Thm. 2 + Cond. iii blocking violation), T5 jointly
+    independent load-order commutativity (Thm. 3 + Sec. 5.5 Witness A missing Hyp. iv and
+    Witness B unload-reload non-restoration), and T6 exact causal-theory translation `Gamma_h`
+    (Def. 6, Thm. 5, Cors. 2-3 + dropped `vis(f)` phantom-inertia counterexample), together with
+    four executable finite agent harness models (DeepSeek Table 1 7-stage policy plugin, Pi
+    echo/plan/MCP search, OpenHands report retention, and Connectome Harness2 `checkRatExtension`).
+    Across 13 positive Pure-Init Lean modules under `lean/` (`lake_dir = "lean"`, 12 project-owned
+    + 1 verbatim vendored `ConstellationCoreSingle.lean`, 47/47 Lake jobs), proves 127 audited
+    project-owned public theorems (67 zero-axiom `[]`, 60 `[propext]`, 0 `Classical.choice`, 0
+    `Quot.sound`) plus 254 vendored canon theorems (381 public theorems total), restates 24
+    anonymous headline examples with 37 `#guard_msgs` axiom pins (`6 []`, `31 [propext]`) in
+    `lean/Challenge.lean`, refutes 12/12 lowercase failing negative controls (`lean/neg/neg_01..12`),
+    verifies 128/128 Lean-emitted balanced golden vectors bit-for-bit against independent Python
+    `python/rat_ref.py` (`agreement_rate = 1.0`, `pearson_r = 1.0`, `max_abs_drift = 0.0`), and
+    enforces an Anti-Goodhart Dual-TCB Tier-1 boundary of 0.3847% (37 / 9,619 project-owned LOC
+    excluding 4,109 LOC vendored canon; 13,728 full-repo LOC, full-repo ratio 0.2695%, 0-LOC
+    delta vs. `rc trust-audit boundary`). Independently replayed across 5/5 Lean 4 kernels
+    (`con-leche`, `con-ron`, `lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`).
+  authors:
+    - "Jordan D. Endres"
+  responsible_maintainers:
+    - "Jordan D. Endres"
+  license: "MIT AND CC0-1.0 AND CC-BY-4.0"
+
+classification:
+  arxiv:
+    - "cs.AI"
+    - "cs.LO"
+    - "cs.SE"
+    - "cs.PL"
+  msc2020:
+    - "68T27"
+    - "68T30"
+    - "68V15"
+    - "03B70"
+
+sources:
+  - title: "Reconfigurable Action Theories: A Formal Foundation for Dynamically Composable Agent Harnesses"
+    authors:
+      - "Jianmin Ji"
+    id: "https://arxiv.org/abs/2611.12300"
+    type: "preprint"
+    location: "Propositions 1-3, Corollary 1, Definition 5, Lemma 1, Theorems 1-3, Definition 6, Theorem 5, Corollaries 2-3, and Section 7.1 harness case studies"
+    relationship: "formalizes"
+    license: "arXiv"
+    author_endorsement: "none"
+    note: "Primary theoretical reference formalized in Pure-Init Lean 4.37.0 (127 audited project-owned public theorems across T1-T6, sharpness counterexamples, and 4 harness models) and verified 1:1 against 128 balanced golden vectors."
+  - title: "ConstellationCore v1.5.0: Shared Pure-Init Lean 4 Verification Canon (CertComb, PairwiseWitness, Protocol, WireJson)"
+    authors:
+      - "Jordan D. Endres"
+    id: "https://doi.org/10.5281/zenodo.25448872"
+    type: "software"
+    location: "dist/ConstellationCoreSingle.lean (vendored verbatim at lean/Vendor/ConstellationCoreSingle.lean)"
+    relationship: "builds-on"
+    license: "MIT"
+    author_endorsement: "none"
+    note: "Verbatim unmodified shared canon (225,993 B, 4,109 stripped code LOC, 254 public canon theorems, commit a48bb7a7f45f06b4008528ef8910ff870c16e7d2, SHA-256 81612c0a66d0f6a78d5bf24e82d7f6deb6fae7819a8c57b4f40f1d01357256fc), excluded from the project-owned Tier-1 TCB denominator."
+
+related_formalizations:
+  - id: "https://doi.org/10.5281/zenodo.25448872"
+    relationship: "builds-on"
+    note: >-
+      Consumes ConstellationCore v1.5.0 across 4 pillars (CertComb, PairwiseWitness, Protocol,
+      WireJson; 16 canon references, 0 duplicate candidates) for boolean certificate lifting,
+      pairwise distinctness/disjointness, transition-system reachability invariance, and LF-safe
+      golden-vector JSON serialization.
+  - id: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+    note: >-
+      Structural alignment with the Palomar minimal-import Challenge.lean, formalization.yaml
+      (v0.4), and comparator.json multi-kernel replay convention.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon (XHigh)"
+      framework: "Antigravity"
+      tool_setup: >-
+        Pure-Init Lean 4.37.0 Lake build (`lake_dir = "lean"`), `#guard_msgs` exact axiom pinning,
+        12/12 lowercase failing negative controls (`lean/neg/neg_*.lean`), Lean-to-Python exact
+        golden-vector parity (128 balanced vectors across 8 families), zero-dep Python RAT
+        reference evaluator and polynomial-time extension checker, 8/8 Anti-Goodhart Dual-TCB
+        self-tests, and `agy-verify` 5-kernel paranoid replay
+      cost:
+        hardware: "CPU-only Lean 4.37.0 + Python 3 verification (0 B GPU)"
+  notes: >-
+    Research direction, specification architecture, and verification gates were directed and
+    reviewed by Jordan D. Endres (ORCID 0009-0007-1081-324X) with AI assistance from Gemini 4 Neon
+    (XHigh); all Lean 4.37.0 proofs, negative controls, golden-vector parity checks, and 5-kernel
+    replays (`con-leche`, `con-ron`, `lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`)
+    were independently machine-checked. Independent personal research by Jordan D. Endres; not
+    affiliated with, endorsed by, or sponsored by USTC, Jianmin Ji, DeepSeek, OpenHands, Pi,
+    Elsevier, Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
+
+status:
+  scope: >-
+    Covers 13 positive Pure-Init Lean 4.37.0 modules under `lean/` (`lake_dir = "lean"`: 12
+    project-owned modules + 1 verbatim vendored `ConstellationCoreSingle.lean`; 47/47 Lake jobs,
+    0 `sorry`, 0 Mathlib), 12 lowercase failing negative controls (`lean/neg/neg_01..12.lean`),
+    128 Lean-emitted balanced golden vectors (`agreement_rate = 1.0`, `pearson_r = 1.0`,
+    `max_abs_drift = 0.0`), zero-dep Python `python/{rat_ref,verify_parity}.py`, and 23 pytest
+    parity & governance tests. `lean/VerifyAxioms.lean` audits all 127 project-owned public
+    theorems (67 `[]`, 60 `[propext]`, 0 `Classical.choice`, 0 `Quot.sound`; plus 254 vendored
+    canon = 381 public theorems total). `lean/Challenge.lean` restates 24 anonymous headline
+    examples and axiom-pins 37 headline theorems (6 `[]`, 31 `[propext]`, 0 `Classical.choice`,
+    0 `Quot.sound`, 0 `sorryAx`, 0 `native_decide`).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+  challenge_file: "lean/Challenge.lean"
+  verification_command: "python scripts/verify_all.py --strict"
+  main_results:
+    - declaration: "ActionCert.FixedAndUnique.prop1_fixed_module_equiv"
+      file: "lean/ActionCert/FixedAndUnique.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.FixedAndUnique.cor1_fixed_module_trace_equiv"
+      file: "lean/ActionCert/FixedAndUnique.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.FixedAndUnique.prop2_acyclic_closure_unique"
+      file: "lean/ActionCert/FixedAndUnique.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.FixedAndUnique.prop3_evalAcyclicStep_complete"
+      file: "lean/ActionCert/FixedAndUnique.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.FixedAndUnique.prop3_acyclic_unique_successor"
+      file: "lean/ActionCert/FixedAndUnique.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.FixedAndUnique.t2_cyclic_static_two_closures_witness"
+      file: "lean/ActionCert/FixedAndUnique.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.Preservation.lem1_independent_closure_product"
+      file: "lean/ActionCert/Preservation.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.Preservation.thm1_part1_independent_load_projection"
+      file: "lean/ActionCert/Preservation.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.Preservation.thm1_part2_independent_action_projection"
+      file: "lean/ActionCert/Preservation.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.Preservation.t3_sec53_shared_policy_counterexample"
+      file: "lean/ActionCert/Preservation.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.Preservation.thm2_part1_readonly_action_projection"
+      file: "lean/ActionCert/Preservation.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.Preservation.thm2_part2_readonly_load_nonempty_image"
+      file: "lean/ActionCert/Preservation.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.Preservation.t4_cond3_blocking_violation_counterexample"
+      file: "lean/ActionCert/Preservation.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.Commutativity.thm3_load_order_commutativity"
+      file: "lean/ActionCert/Commutativity.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.Commutativity.t5_witnessA_missing_hyp4_noncommutativity"
+      file: "lean/ActionCert/Commutativity.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.Commutativity.t5_witnessB_unload_reload_non_restoration"
+      file: "lean/ActionCert/Commutativity.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.CausalTranslation.thm5_rat_causal_translation_bijection"
+      file: "lean/ActionCert/CausalTranslation.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.CausalTranslation.cor2_fixed_module_translation"
+      file: "lean/ActionCert/CausalTranslation.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.CausalTranslation.cor3_bounded_planning_encoding"
+      file: "lean/ActionCert/CausalTranslation.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.CausalTranslation.t6_dropped_vis_phantom_inertia_counterexample"
+      file: "lean/ActionCert/CausalTranslation.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.HarnessModels.deepseek_table1_full_7stage_certified"
+      file: "lean/ActionCert/HarnessModels.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.HarnessModels.openhands_extra_is_independent_ext"
+      file: "lean/ActionCert/HarnessModels.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.HarnessModels.harness2_skill_ro_is_readonly_ext"
+      file: "lean/ActionCert/HarnessModels.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.HarnessModels.harness2_audit_cache_jointly_independent"
+      file: "lean/ActionCert/HarnessModels.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.HarnessModels.actioncert_frontier_complete_pack"
+      file: "lean/ActionCert/HarnessModels.lean"
+      sorry_count: 0

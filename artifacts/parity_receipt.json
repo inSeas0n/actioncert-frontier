@@ -1,0 +1,36 @@
+{
+  "schema_version": "actioncert.parity_receipt.v1",
+  "paper_arxiv": "2611.12300",
+  "lean_toolchain": "leanprover/lean4:v4.37.0",
+  "constellation_core_version": "1.5.0",
+  "golden_vectors_relpath": "artifacts/golden_vectors.json",
+  "golden_vectors_sha256": "42c3053e2db736f1d6140ce25cd89758f0cb5096d6df8c2fd6da4f667818a3c5",
+  "total_vectors": 128,
+  "exact_matches": 128,
+  "agreement_rate": 1.0,
+  "pearson_r": 1.0,
+  "max_abs_drift": 0.0,
+  "family_totals": {
+    "T1_fixed_module": 16,
+    "T2_acyclic_unique": 16,
+    "T3_independent_ext": 16,
+    "T4_readonly_ext": 16,
+    "T5_commutativity": 16,
+    "T6_causal_translation": 16,
+    "H123_paper_harnesses": 16,
+    "H4_connectome_harness2": 16
+  },
+  "family_matches": {
+    "T1_fixed_module": 16,
+    "T2_acyclic_unique": 16,
+    "T3_independent_ext": 16,
+    "T4_readonly_ext": 16,
+    "T5_commutativity": 16,
+    "T6_causal_translation": 16,
+    "H123_paper_harnesses": 16,
+    "H4_connectome_harness2": 16
+  },
+  "mismatch_count": 0,
+  "mismatches": [],
+  "pass": true
+}

@@ -1,0 +1,42 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "ActionCert: Pure-Init Lean 4.37.0 Verification of Reconfigurable Action Theories for Dynamically Composable Agent Harnesses (arXiv:2611.12300)",
+  "version": "1.0.0",
+  "datePublished": "2026-12-25",
+  "dateModified": "2026-12-25",
+  "license": [
+    "https://spdx.org/licenses/MIT",
+    "https://spdx.org/licenses/CC0-1.0",
+    "https://spdx.org/licenses/CC-BY-4.0"
+  ],
+  "codeRepository": "https://github.com/inSeas0n/actioncert-frontier",
+  "url": "https://jordanendres.com",
+  "programmingLanguage": [
+    "Lean 4",
+    "Python"
+  ],
+  "runtimePlatform": "Lean 4.37.0 (Pure Init) + Python 3 (stdlib only, 0 B GPU)",
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0007-1081-324X",
+      "givenName": "Jordan D.",
+      "familyName": "Endres",
+      "email": "jdendres93@gmail.com",
+      "url": "https://jordanendres.com"
+    }
+  ],
+  "keywords": [
+    "reconfigurable action theories",
+    "agent harnesses",
+    "causal theories",
+    "nonmonotonic reasoning",
+    "Lean 4",
+    "formal verification",
+    "module composition",
+    "ConstellationCore",
+    "Palomar"
+  ],
+  "description": "Pure-Init Lean 4 (v4.37.0, 0 Mathlib, 0 sorry) formal verification and zero-dependency Python reference evaluator for Jianmin Ji (arXiv:2611.12300) consuming ConstellationCore v1.5.0 (CertComb, PairwiseWitness, Protocol, WireJson; 16 refs, 0 duplicates): 127 project-owned public theorems (67 zero-axiom [], 60 [propext], 0 Classical.choice, 0 Quot.sound) + 254 vendored canon = 381 total, 24 Challenge.lean examples / 37 axiom pins (5/5 Palomar kernels), 128/128 balanced golden vectors verified bit-for-bit against python/rat_ref.py (agreement_rate = 1.0, pearson_r = 1.0, max_abs_drift = 0.0), 4 executable agent harness models (DeepSeek, Pi, OpenHands, Connectome Harness2), 12/12 lowercase neg/ kernel refutations, 8/8 Dual-TCB self-tests, and 0.3847% Tier-1 Dual-TCB (37 / 9,619 project LOC; 13,728 full-repo LOC, 0.2695%). Independent personal research by Jordan D. Endres with AI assistance from Gemini 4 Neon (XHigh); not affiliated with, endorsed by, or sponsored by USTC, Jianmin Ji, DeepSeek, OpenHands, Pi, Elsevier, Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio."
+}

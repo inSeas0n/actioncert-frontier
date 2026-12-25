@@ -1,0 +1,29 @@
+[project]
+name = "actioncert-frontier"
+version = "1.0.0"
+description = "Pure-Init Lean 4.37.0 verification and zero-dependency Python reference evaluator for Reconfigurable Action Theories (arXiv:2611.12300)."
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+  { name = "Jordan D. Endres", email = "jdendres93@gmail.com" },
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["python", "."]
+testpaths = ["python/tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+exclude = ["lean/.lake", ".pytest_cache", ".ruff_cache", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ty.environment]
+extra-paths = ["python", "."]
+
+[tool.ty.src]
+exclude = ["lean/.lake", ".pytest_cache", ".ruff_cache", ".venv"]

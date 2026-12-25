@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" width="900" height="320" role="img" aria-label="ActionCert v1.0.0: Pure-Init Lean 4.37.0 Verification of Reconfigurable Action Theories for arXiv:2611.12300">
+  <defs>
+    <linearGradient id="ac-d-top" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8AB4F8"/>
+      <stop offset="33%" stop-color="#F28B82"/>
+      <stop offset="66%" stop-color="#FDD663"/>
+      <stop offset="100%" stop-color="#81C995"/>
+    </linearGradient>
+    <linearGradient id="ac-d-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <clipPath id="ac-d-clip">
+      <rect x="2" y="2" width="896" height="316" rx="18"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#ac-d-clip)">
+    <rect x="2" y="2" width="896" height="316" rx="18" fill="url(#ac-d-bg)" stroke="#334155" stroke-width="1.5"/>
+    <rect x="2" y="2" width="896" height="5" fill="url(#ac-d-top)"/>
+    <text x="32" y="47" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="31" font-weight="700" fill="#F8FAFC">ActionCert</text>
+    <rect x="212" y="24" width="76" height="26" rx="13" fill="#1E3A5F" stroke="#3B82F6" stroke-width="1"/>
+    <text x="250" y="42" text-anchor="middle" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#93C5FD">v1.0.0</text>
+    <rect x="298" y="24" width="166" height="26" rx="13" fill="#3B1F5C" stroke="#A855F7" stroke-width="1"/>
+    <text x="381" y="42" text-anchor="middle" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#D8B4FE">arXiv:2611.12300</text>
+    <rect x="474" y="24" width="144" height="26" rx="13" fill="#422006" stroke="#F59E0B" stroke-width="1"/>
+    <text x="546" y="42" text-anchor="middle" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#FCD34D">T1-T6 · 4 Harnesses</text>
+    <rect x="628" y="24" width="160" height="26" rx="13" fill="#064E3B" stroke="#10B981" stroke-width="1"/>
+    <text x="708" y="42" text-anchor="middle" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#6EE7B7">Pure-Init · 0 B GPU</text>
+    <text x="32" y="75" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14.5" font-weight="500" fill="#CBD5E1">Reconfigurable Action Theories for Composable Agent Harnesses · ConstellationCore v1.5.0 (4 Pillars)</text>
+
+    <g transform="translate(32,94)">
+      <rect width="408" height="96" rx="14" fill="#1E293B" stroke="#334155" stroke-width="1.2"/>
+      <text x="18" y="26" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#8AB4F8">PALOMAR 5-KERNEL LEAN 4.37.0</text>
+      <text x="18" y="58" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">127 Thms · 5/5 Kernels</text>
+      <text x="18" y="81" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="13" font-weight="500" fill="#94A3B8">67 [] + 60 [propext] · 37 pins · 12/12 neg fail</text>
+    </g>
+
+    <g transform="translate(460,94)">
+      <rect width="408" height="96" rx="14" fill="#1E293B" stroke="#334155" stroke-width="1.2"/>
+      <text x="18" y="26" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#81C995">EXACT GOLDEN-VECTOR PARITY</text>
+      <text x="18" y="58" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">128 / 128 Vectors (r = 1.0)</text>
+      <text x="18" y="81" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="13" font-weight="500" fill="#94A3B8">8 balanced families · 0.0 drift · WireJson</text>
+    </g>
+
+    <g transform="translate(32,204)">
+      <rect width="408" height="96" rx="14" fill="#1E293B" stroke="#334155" stroke-width="1.2"/>
+      <text x="18" y="26" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#D8B4FE">FOUR CERTIFIED AGENT HARNESSES</text>
+      <text x="18" y="58" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">DeepSeek · Pi · OpenHands · H2</text>
+      <text x="18" y="81" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="13" font-weight="500" fill="#94A3B8">7-stage Table 1 · Fail-closed checkRatExtension</text>
+    </g>
+
+    <g transform="translate(460,204)">
+      <rect width="408" height="96" rx="14" fill="#1E293B" stroke="#334155" stroke-width="1.2"/>
+      <text x="18" y="26" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#F28B82">ANTI-GOODHART DUAL TCB</text>
+      <text x="18" y="58" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">0.3847% Tier-1 (37 / 9,619)</text>
+      <text x="18" y="81" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="13" font-weight="500" fill="#94A3B8">Vendor 4,109 LOC excluded · 0-LOC delta vs rc</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+/lean/.lake/
+/__pycache__/
+**/__pycache__/
+*.pyc
+/.pytest_cache/
+/.ruff_cache/
+/.venv/
+/build/
+/out/
+/tmp/
+*.o
+*.a

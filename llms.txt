@@ -1,0 +1,17 @@
+# ActionCert — Pure-Init Lean 4.37.0 Verification of Reconfigurable Action Theories (`arXiv:2611.12300`)
+> Formal 6-theorem RAT tower (T1-T6), sharpness counterexamples, and 4 executable agent harness models (DeepSeek, Pi, OpenHands, Connectome Harness2) for Jianmin Ji (arXiv:2611.12300), consuming verbatim ConstellationCore v1.5.0 (CertComb, PairwiseWitness, Protocol, WireJson; 16 refs, 0 duplicates).
+> Author: Jordan D. Endres (Independent Researcher, Madison, WI, ORCID 0009-0007-1081-324X, https://jordanendres.com). AI: Gemini 4 Neon (XHigh). Independent research; not affiliated with USTC, Jianmin Ji, DeepSeek, OpenHands, Pi, Elsevier, Google/DeepMind/Alphabet, or Springer Nature.
+
+## Verified Metrics (0 B GPU)
+- Lean 4.37.0 (`lake_dir = "lean"`): 13 positive modules (12 project + 1 vendored `ConstellationCoreSingle.lean` v1.5.0, 47/47 Lake jobs, 0 Mathlib, 0 sorry, 0 native_decide)
+- Theorems: 127 project public theorems (67 `[]`, 60 `[propext]`, 0 Classical.choice, 0 Quot.sound) + 254 canon = 381 public total
+- Palomar `lean/Challenge.lean`: 24 `example`s, 37 `#guard_msgs` pins (6 `[]`, 31 `[propext]`); 5/5 kernels `KERNEL_PARANOID` (con-leche, con-ron, lean-kernel-challenge, leanchecker-paranoid, nanoda_bin)
+- Exact Lean-to-Python parity: 128/128 balanced golden vectors across 8 families (`agreement_rate = 1.0`, `pearson_r = 1.0`, `max_abs_drift = 0.0`)
+- Anti-Goodhart Dual TCB (19 code files, 0-LOC delta vs `rc`): Tier-1 37 LOC (`0.3847% <= 5.00%` of 9,619 project LOC) + Tier-2 1,104 + Proofs 6,288 + Host 2,190 = 9,619; + 4,109 vendor excluded = 13,728 full (`0.2695%`)
+- Controls: 12/12 lowercase `lean/neg/neg_01..12.lean` genuine kernel refutations (`rc = 1`); 8/8 `trust_audit` self-tests; 23/23 pytest; 0 `ruff` diagnostics; `rc reuse-audit` `PIN_VERIFIED`
+
+## Key Repo-Relative Files
+- `lean/Challenge.lean` & `lean/ActionCert/Spec/SecuritySpec.lean`: 37 Palomar pins & 37-LOC Tier-1 spec
+- `lean/ActionCert/{FixedAndUnique,Preservation,Commutativity,CausalTranslation,HarnessModels}.lean`: T1-T6 proofs & 4 harnesses
+- `python/{rat_ref,verify_parity}.py`: Zero-dep RAT evaluator, `check_rat_extension` & parity verifier
+- `docs/REPORT.md`, `docs/TRUSTED_BASE.md`, `scripts/verify_all.py`, `comparator.json`, `formalization.yaml`
