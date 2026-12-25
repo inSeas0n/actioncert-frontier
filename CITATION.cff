@@ -4,8 +4,11 @@ type: software
 title: "ActionCert: Pure-Init Lean 4.37.0 Verification of Reconfigurable Action Theories for Dynamically Composable Agent Harnesses (arXiv:2611.12300)"
 version: "1.0.1"
 date-released: "2026-12-25"
-doi: "10.5281/zenodo.25635929"
+doi: "10.5281/zenodo.25638097"
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25638097"
+    description: "Zenodo archival DOI for v1.0.1 release"
   - type: doi
     value: "10.5281/zenodo.25635929"
     description: "Zenodo concept DOI representing all versions (v1.0.1 archival DOI pending human Zenodo mint)"
