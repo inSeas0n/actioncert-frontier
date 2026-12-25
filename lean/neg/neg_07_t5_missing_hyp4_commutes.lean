@@ -8,5 +8,5 @@ open ActionCert.Commutativity
 open ActionCert.HarnessModels
 
 example : ratStepBool t5WitnessASystem ⟨[1], fun _ => false⟩ (Action.load 0)
-    ⟨[1, 0], fun f => decide (f = 0)⟩ [⟨0, true⟩] = true := by
+    ⟨[1, 0], fun f => decide (f = 0)⟩ [⟨0, false⟩] = true := by
   decide

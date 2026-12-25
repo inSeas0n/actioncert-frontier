@@ -1,5 +1,5 @@
 name = "ActionCert"
-version = "1.0.0"
+version = "1.0.1"
 defaultTargets = ["ActionCert", "Challenge", "VerifyAxioms", "emit_golden_vectors"]
 
 moreLeanArgs = ["-DwarningAsError=true", "-Dwarn.sorry=true"]

@@ -2,16 +2,16 @@ cff-version: 1.2.0
 message: "If you use ActionCert or its Pure-Init Lean 4.37.0 Reconfigurable Action Theories proofs and reference evaluator, please cite it as below."
 type: software
 title: "ActionCert: Pure-Init Lean 4.37.0 Verification of Reconfigurable Action Theories for Dynamically Composable Agent Harnesses (arXiv:2611.12300)"
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-25"
-doi: "10.5281/zenodo.25635930"
+doi: "10.5281/zenodo.25635929"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25635930"
-    description: "Zenodo archival DOI for v1.0.0"
-  - type: doi
     value: "10.5281/zenodo.25635929"
-    description: "Zenodo concept DOI representing all versions (latest release)"
+    description: "Zenodo concept DOI representing all versions (v1.0.1 archival DOI pending human Zenodo mint)"
+  - type: doi
+    value: "10.5281/zenodo.25635930"
+    description: "Zenodo archival DOI for prior v1.0.0 release"
 license:
   - "MIT"
   - "CC0-1.0"
@@ -40,14 +40,15 @@ abstract: >-
   verbatim vendored ConstellationCore v1.5.0 across 4 pillars (CertComb, PairwiseWitness,
   Protocol, WireJson; 16 canon refs, 0 duplicates) to certify Propositions 1-3, Corollary 1,
   Definition 5, Lemma 1, Theorems 1-3, Definition 6, Theorem 5, Corollaries 2-3, all sharpness
-  counterexamples, and four executable agent harness models (DeepSeek, Pi, OpenHands, and
-  Connectome Harness2). Proves 127 audited project-owned public theorems (67 zero-axiom [],
-  60 [propext], 0 Classical.choice, 0 Quot.sound) plus 254 vendored canon theorems (381 total),
-  24 anonymous Challenge.lean examples with 37 #guard_msgs axiom pins replayed across 5/5
-  independent Lean 4 kernels, 12/12 lowercase failing negative controls, 128/128 Lean-emitted
-  balanced golden vectors verified bit-for-bit against python/rat_ref.py (r = 1.0, 0.0 drift),
-  and an Anti-Goodhart Dual-TCB Tier-1 specification boundary of 0.3847% (37 / 9,619 project-owned
-  LOC; 0.2695% across 13,728 full-repo LOC including 4,109 LOC vendored canon). Independent
-  personal research by Jordan D. Endres with AI assistance from Gemini 4 Neon (XHigh); not
-  affiliated with, endorsed by, or sponsored by USTC, Jianmin Ji, DeepSeek, OpenHands, Pi,
-  Elsevier, Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
+  counterexamples, concrete non-vacuity inhabitants, and four executable agent harness models
+  (DeepSeek, Pi, OpenHands, and Connectome Harness2). Proves 133 audited project-owned public
+  theorems (68 zero-axiom [], 65 [propext], 0 Classical.choice, 0 Quot.sound) plus 254 vendored
+  canon theorems (387 total), 28 anonymous Challenge.lean examples with 39 #guard_msgs axiom
+  pins replayed across 5/5 independent Lean 4 kernels, 12/12 lowercase failing negative controls,
+  128/128 Lean-emitted balanced golden vectors verified bit-for-bit against python/rat_ref.py
+  (r = 1.0, 0.0 drift), and an Anti-Goodhart Dual-TCB Tier-1 specification boundary of 0.3453%
+  (37 / 10,714 project-owned LOC; 0.2496% across 14,823 full-repo LOC including 4,109 LOC
+  vendored canon). Independent personal research by Jordan D. Endres with AI assistance from
+  Gemini 4 Neon (XHigh); not affiliated with, endorsed by, or sponsored by USTC, Jianmin Ji,
+  DeepSeek, OpenHands, Pi, Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature /
+  Nature Portfolio.

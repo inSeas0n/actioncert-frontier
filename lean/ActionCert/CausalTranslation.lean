@@ -11,8 +11,8 @@
     causally explained interpretations `J ∈ CE(Gamma_h)`.
   - T6 (Corollary 2): Fixed-module non-reconfiguring traces stay at fixed `K` and coincide
     with ordinary `D[K]` executions.
-  - T6 (Corollary 3): Bounded planning encoding `Gamma_h^plan` (replacing fixed action facts
-    with choice rules + exactly-one constraints) characterizes all length-`h` RAT executions.
+  - T6 (Corollary 3): Model-level bounded planning predicate `GammaPlanIsCE` (`∃ α, α.length = h ∧
+    GammaIsCE R c0 α J`, capturing one chosen action per step) decodes to valid length-`h` RAT executions.
   - T6 Sharpness Witness: Dropping `vis(f)` inertia guards & absent-fluent rules permits
     phantom inertia (`reg^0 = true` leaking into `reg^1 = true` on `load(cal)`).
 -/
@@ -1606,15 +1606,15 @@ theorem cor2_fixed_module_translation (R : RATSystem) (hValid : ValidRATSystem R
     rw [hKt0] at hst
     exact ((prop1_fixed_module_equiv R _ _ hWF0 (J.flAt t) (J.flAt (t + 1)) aid).mp hst).2
 
-/-- **Corollary 3 (Bounded Planning Encoding `Gamma_h^plan`):** Replaces clause (b) fixed action
-    facts with choice rules `a^t ⇐ a^t`, `¬a^t ⇐ ¬a^t` and exactly-one action constraints
-    (`∃! a_t, J.occAt t a_t = true`) over horizon `h`. -/
+/-- **Corollary 3 (Bounded Planning Predicate `GammaPlanIsCE`):** Model-level existential
+    characterization (`∃ α, α.length = h ∧ GammaIsCE R c0 α J`) corresponding to selecting
+    exactly one ground action `a_t` at each step `0 ≤ t < h`. -/
 def GammaPlanIsCE (R : RATSystem) (c0 : RATConfig) (h : Nat) (J : GammaInterp) : Prop :=
   ∃ α : List Action, α.length = h ∧ GammaIsCE R c0 α J
 
 /-- **T6 (Theorem 5 — Combined Exact Correspondence):** Packages both directions of
-    Theorem 5 (`CE(Gamma_h)` ↔ `h`-step RAT execution) directly satisfying Tier-1
-    `CausalTranslationBijectionSpec`. -/
+    Theorem 5 (`CE(Gamma_h)` ↔ `h`-step RAT execution); lifted to Tier-1
+    `CausalTranslationBijectionSpec` in `thm5_satisfies_spec`. -/
 theorem thm5_rat_causal_translation_bijection (R : RATSystem) (hValid : ValidRATSystem R)
     (c0 : RATConfig) (α : List Action) :
     (∀ J, GammaIsCE R c0 α J →
@@ -1640,6 +1640,461 @@ theorem thm5_rat_causal_translation_bijection (R : RATSystem) (hValid : ValidRAT
   ⟨fun J hG => thm5_gamma_ce_implies_rat_execution R hValid c0 α J hG,
    fun cs sel hSub0 hC0 hAdm0 hSteps =>
      thm5_rat_execution_implies_gamma_ce R hValid c0 α cs sel hSub0 hC0 hAdm0 hSteps⟩
+
+/-! ### Tier-1 `CausalTranslationBijectionSpec` Certification Over Theorem 5 -/
+
+/-- Valid `h`-step RAT execution trace `cs : Nat → RATConfig` starting at `c0`
+    (up to active-module set equivalence `SameElems` and active-domain `AgreeOn`). -/
+def IsRATExecutionTrace (R : RATSystem) (c0 : RATConfig) (α : List Action) (cs : Nat → RATConfig) : Prop :=
+  SameElems (cs 0).active c0.active ∧
+  AgreeOn (activeDesc R c0.active).sig.allFluents (cs 0).state c0.state ∧
+  ratAdmissible R (cs 0) ∧
+  ∀ (t : Nat) (ht : t < α.length),
+    (match α[t] with
+     | Action.ord _ => True
+     | Action.load m => m ∈ R.modules
+     | Action.unload m => m ∈ R.modules) ∧
+    SameElems (cs (t + 1)).active (nextModules (cs t).active α[t]) ∧
+    ratStep R (cs t) α[t] ⟨nextModules (cs t).active α[t], (cs (t + 1)).state⟩
+
+private theorem sameElems_symm {α : Type} {xs ys : List α} (h : SameElems xs ys) : SameElems ys xs :=
+  fun x => (h x).symm
+
+private theorem sameElems_trans {α : Type} {xs ys zs : List α}
+    (h1 : SameElems xs ys) (h2 : SameElems ys zs) : SameElems xs zs :=
+  fun x => Iff.trans (h1 x) (h2 x)
+
+private theorem nextModules_sameElems {K1 K2 : List ModId} (hK : SameElems K1 K2) (a : Action) :
+    SameElems (nextModules K1 a) (nextModules K2 a) := by
+  intro x
+  cases a with
+  | ord _ => exact hK x
+  | load m =>
+    unfold nextModules; dsimp only
+    cases hc1 : containsNat K1 m with
+    | true =>
+      have hc2 : containsNat K2 m = true := (containsNat_iff K2 m).mpr ((hK m).mp ((containsNat_iff K1 m).mp hc1))
+      rw [hc2]; exact hK x
+    | false =>
+      have hc2 : containsNat K2 m = false :=
+        (containsNat_false_iff K2 m).mpr fun hm2 => by
+          have ht := (containsNat_iff K1 m).mpr ((hK m).mpr hm2); rw [hc1] at ht; exact Bool.noConfusion ht
+      rw [hc2]; show x ∈ K1 ++ [m] ↔ x ∈ K2 ++ [m]; rw [mem_append_iff, mem_append_iff, hK x]
+  | unload m =>
+    unfold nextModules; dsimp only
+    rw [mem_filter_iff, mem_filter_iff, hK x]
+
+private theorem nextModules_sub_modules (R : RATSystem) {K : List ModId} {a : Action}
+    (hSub : ∀ m, m ∈ K → m ∈ R.modules)
+    (hActMod : match a with | Action.ord _ => True | Action.load m => m ∈ R.modules | Action.unload m => m ∈ R.modules) :
+    ∀ m, m ∈ nextModules K a → m ∈ R.modules := by
+  intro m hm
+  cases a with
+  | ord _ => exact hSub m hm
+  | unload m' => exact hSub m ((mem_filter_iff _ K m).mp hm).1
+  | load m' =>
+    unfold nextModules at hm; dsimp only at hm
+    cases hc : containsNat K m' with
+    | true => rw [hc] at hm; exact hSub m hm
+    | false =>
+      rw [hc] at hm
+      cases (mem_append_iff K [m'] m).mp hm with
+      | inl h1 => exact hSub m h1
+      | inr h2 =>
+        have heq : m = m' := by cases h2 with | head => rfl | tail _ h3 => cases h3
+        exact heq ▸ hActMod
+
+private theorem ratAdmissible_congr (R : RATSystem) (hValid : ValidRATSystem R)
+    {K1 K2 : List ModId} (hSub1 : ∀ m, m ∈ K1 → m ∈ R.modules) (hK : SameElems K1 K2)
+    {s1 s2 : Valuation} (hAg : AgreeOn (activeDesc R K1).sig.allFluents s1 s2)
+    (hAdm1 : ratAdmissible R ⟨K1, s1⟩) : ratAdmissible R ⟨K2, s2⟩ := by
+  have hWF1 : WellFormedDesc (activeDesc R K1) := hValid.2.2.2.1 K1 hSub1
+  have hBF : basicFactRules (activeDesc R K1).sig.basicFluents s1 =
+             basicFactRules (activeDesc R K1).sig.basicFluents s2 := by
+    unfold basicFactRules
+    suffices ∀ bs : List Fluent, (∀ f, f ∈ bs → f ∈ (activeDesc R K1).sig.allFluents) →
+        bs.map (fun f => CausalRule.mk (Head.lit ⟨f, s1 f⟩) Formula.top) =
+        bs.map (fun f => CausalRule.mk (Head.lit ⟨f, s2 f⟩) Formula.top) from
+      this (activeDesc R K1).sig.basicFluents (fun f hf => (mem_append_iff _ _ f).mpr (Or.inl hf))
+    intro bs hsub
+    induction bs with
+    | nil => rfl
+    | cons hd tl ih =>
+      show CausalRule.mk (Head.lit ⟨hd, s1 hd⟩) Formula.top :: _ =
+           CausalRule.mk (Head.lit ⟨hd, s2 hd⟩) Formula.top :: _
+      rw [hAg hd (hsub hd (List.Mem.head tl)), ih (fun f hf => hsub f (List.Mem.tail hd hf))]
+  have hBod : TheoryBodiesIn (activeDesc R K1).sig.allFluents (stateTheoryDesc (activeDesc R K1) s2) :=
+    theoryBodies_append
+      (basicFactRules_heads_bodies _ _ (fun f hf => (mem_append_iff _ _ f).mpr (Or.inl hf)) s2).2
+      (wf_heads_in_all _ hWF1).2
+  have hCE1_s2 : IsCE (activeDesc R K1).sig.allFluents (stateTheoryDesc (activeDesc R K1) s2) s2 := by
+    have hce := hAdm1.2
+    unfold stateTheoryDesc at hce ⊢
+    rw [hBF] at hce
+    exact (IsCE_congr_val hBod hAg).mp hce
+  have ⟨hb, _, hall, _, hst, _, _⟩ := activeDesc_sameElems R hK
+  have hSR : SameElems (stateTheoryDesc (activeDesc R K1) s2) (stateTheoryDesc (activeDesc R K2) s2) := by
+    intro r
+    unfold stateTheoryDesc basicFactRules staticRules
+    rw [mem_append_iff, mem_append_iff, mem_map_iff, mem_map_iff, mem_map_iff, mem_map_iff]
+    constructor
+    · intro h
+      cases h with
+      | inl h1 => match h1 with | ⟨f, hf, hq⟩ => exact Or.inl ⟨f, (hb f).mp hf, hq⟩
+      | inr h1 => match h1 with | ⟨l, hl, hq⟩ => exact Or.inr ⟨l, (hst l).mp hl, hq⟩
+    · intro h
+      cases h with
+      | inl h1 => match h1 with | ⟨f, hf, hq⟩ => exact Or.inl ⟨f, (hb f).mpr hf, hq⟩
+      | inr h1 => match h1 with | ⟨l, hl, hq⟩ => exact Or.inr ⟨l, (hst l).mpr hl, hq⟩
+  exact ⟨agreeOn_refl _ _, (IsCE_congr_rules hall hSR).mp hCE1_s2⟩
+
+private theorem isEnabledRAT_congr (R : RATSystem) (hValid : ValidRATSystem R)
+    {K1 K2 : List ModId} (hSub1 : ∀ m, m ∈ K1 → m ∈ R.modules) (hK : SameElems K1 K2)
+    {s1 s2 : Valuation} (hAg : AgreeOn (activeDesc R K1).sig.allFluents s1 s2)
+    (a : Action) (hEna1 : isEnabledRAT R K1 a s1 = true) :
+    isEnabledRAT R K2 a s2 = true := by
+  have hWF1 : WellFormedDesc (activeDesc R K1) := hValid.2.2.2.1 K1 hSub1
+  have ⟨_, _, _, haS, _, _, hnxS⟩ := activeDesc_sameElems R hK
+  have hED1 := bool_and_left hEna1
+  have hRec1 := bool_and_right hEna1
+  have hIn2 : containsAct (activeDesc R K2).sig.actions a = true :=
+    (containsAct_iff _ a).mpr ((haS a).mp ((containsAct_iff _ a).mp (bool_and_left hED1)))
+  have hNotBlk1 : isBlockedDesc (activeDesc R K1) a s1 = false := by
+    have hnb := bool_and_right hED1
+    cases hb : isBlockedDesc (activeDesc R K1) a s1 with
+    | false => rfl
+    | true => rw [hb] at hnb; exact Bool.noConfusion hnb
+  have hNotBlk2 : isBlockedDesc (activeDesc R K2) a s2 = false := by
+    apply (any_eq_false_iff _ (activeDesc R K2).nonExecLaws).mpr
+    intro r hr2
+    have hr1 : r ∈ (activeDesc R K1).nonExecLaws := (hnxS r).mpr hr2
+    have hfs := (any_eq_false_iff _ (activeDesc R K1).nonExecLaws).mp hNotBlk1 r hr1
+    have hev : r.cond.eval s2 = r.cond.eval s1 :=
+      Formula.eval_congr_on_fluents r.cond s2 s1
+        (fun f hf => (hAg f ((hWF1.2.2.2 r hr1).2 f hf)).symm)
+    rw [hev]; exact hfs
+  unfold isEnabledRAT isEnabledDesc
+  rw [hIn2, hNotBlk2]
+  cases a with
+  | ord _ => rfl
+  | load m =>
+    dsimp only at hRec1
+    have hnf1 : containsNat K1 m = false := by
+      cases hc : containsNat K1 m with
+      | false => rfl
+      | true => rw [hc] at hRec1; exact Bool.noConfusion hRec1
+    have hnf2 : containsNat K2 m = false :=
+      (containsNat_false_iff K2 m).mpr fun hm2 => by
+        have ht := (containsNat_iff K1 m).mpr ((hK m).mpr hm2); rw [hnf1] at ht; exact Bool.noConfusion ht
+    dsimp only; rw [hnf2]; rfl
+  | unload m =>
+    have ht2 : containsNat K2 m = true :=
+      (containsNat_iff K2 m).mpr ((hK m).mp ((containsNat_iff K1 m).mp hRec1))
+    dsimp only; rw [ht2]; rfl
+
+private theorem ratStep_congr_equiv (R : RATSystem) (hValid : ValidRATSystem R)
+    {K1 K2 : List ModId} {s1 s2 s1' s2' : Valuation} {a : Action}
+    (hSub1 : ∀ m, m ∈ K1 → m ∈ R.modules)
+    (hActMod : match a with | Action.ord _ => True | Action.load m => m ∈ R.modules | Action.unload m => m ∈ R.modules)
+    (hK : SameElems K1 K2)
+    (hAg : AgreeOn (activeDesc R K1).sig.allFluents s1 s2)
+    (hAg' : AgreeOn (activeDesc R (nextModules K1 a)).sig.allFluents s1' s2')
+    (hStep1 : ratStep R ⟨K1, s1⟩ a ⟨nextModules K1 a, s1'⟩) :
+    ratStep R ⟨K2, s2⟩ a ⟨nextModules K2 a, s2'⟩ := by
+  have hSub1' := nextModules_sub_modules R hSub1 hActMod
+  have hK' : SameElems (nextModules K1 a) (nextModules K2 a) := nextModules_sameElems hK a
+  have hWF1 : WellFormedDesc (activeDesc R K1) := hValid.2.2.2.1 K1 hSub1
+  have hWF1' : WellFormedDesc (activeDesc R (nextModules K1 a)) := hValid.2.2.2.1 _ hSub1'
+  have ⟨hAdm1, hAdm1', hEna1, _, Y, hYmem1, hCE1⟩ := hStep1
+  dsimp only at hEna1 hYmem1 hCE1
+  have hAdm2 := ratAdmissible_congr R hValid hSub1 hK hAg hAdm1
+  have hAdm2' := ratAdmissible_congr R hValid hSub1' hK' hAg' hAdm1'
+  have hEna2 := isEnabledRAT_congr R hValid hSub1 hK hAg a hEna1
+  have hYmem2 : Y ∈ combinedInit R K2 (nextModules K2 a) s2 := by
+    cases a with
+    | ord _ =>
+      dsimp only [nextModules] at hYmem1 ⊢
+      rw [combinedInit_self] at hYmem1 ⊢; exact hYmem1
+    | unload m =>
+      have hEmp : ∀ (K : List ModId), newModules K (nextModules K (Action.unload m)) = [] := by
+        intro K; unfold newModules nextModules; dsimp only
+        suffices ∀ (xs : List ModId), (∀ z, z ∈ xs → z ∈ K) →
+            xs.filter (fun z => !(containsNat K z)) = [] from
+          this _ (fun z hz => ((mem_filter_iff _ K z).mp hz).1)
+        intro xs hsub
+        induction xs with
+        | nil => rfl
+        | cons hd tl ih =>
+          unfold List.filter; rw [(containsNat_iff K hd).mpr (hsub hd (List.Mem.head tl))]
+          exact ih (fun z hz => hsub z (List.Mem.tail hd hz))
+      unfold combinedInit at hYmem1 ⊢
+      rw [hEmp K1] at hYmem1; rw [hEmp K2]; exact hYmem1
+    | load m =>
+      have hRec1 := bool_and_right hEna1
+      dsimp only at hRec1
+      have hmNot1 : m ∉ K1 := fun hm => by
+        have ht := (containsNat_iff K1 m).mpr hm; rw [ht] at hRec1; exact Bool.noConfusion hRec1
+      have hmNot2 : m ∉ K2 := fun hm => hmNot1 ((hK m).mpr hm)
+      have hN1 : nextModules K1 (Action.load m) = K1 ++ [m] := by
+        unfold nextModules; dsimp only; rw [(containsNat_false_iff K1 m).mpr hmNot1]; rfl
+      have hN2 : nextModules K2 (Action.load m) = K2 ++ [m] := by
+        unfold nextModules; dsimp only; rw [(containsNat_false_iff K2 m).mpr hmNot2]; rfl
+      rw [hN1, combinedInit_load R K1 m hmNot1 s1] at hYmem1
+      rw [hN2, combinedInit_load R K2 m hmNot2 s2]
+      rw [← (hValid.2.2.2.2 K1 m hSub1 hActMod hmNot1).1 s1 s2 hAg]
+      exact hYmem1
+  have hStepValEq : singleStepTheory R K1 s1 a (nextModules K1 a) Y =
+                    singleStepTheory R K1 s2 a (nextModules K1 a) Y := by
+    unfold singleStepTheory dynamicRulesRAT inertiaRulesRAT
+    dsimp only
+    have hDynEq :
+        (activeDesc R K1).dynamicLaws.filter (fun r => decide (r.act = a) && r.afterCond.eval s1 && targetApplicable (activeDesc R (nextModules K1 a)) r) =
+        (activeDesc R K1).dynamicLaws.filter (fun r => decide (r.act = a) && r.afterCond.eval s2 && targetApplicable (activeDesc R (nextModules K1 a)) r) := by
+      suffices ∀ laws : List DynamicLaw,
+          (∀ r, r ∈ laws → ∀ f, f ∈ r.afterCond.fluents → f ∈ (activeDesc R K1).sig.allFluents) →
+          laws.filter (fun r => decide (r.act = a) && r.afterCond.eval s1 && targetApplicable (activeDesc R (nextModules K1 a)) r) =
+          laws.filter (fun r => decide (r.act = a) && r.afterCond.eval s2 && targetApplicable (activeDesc R (nextModules K1 a)) r) from
+        this (activeDesc R K1).dynamicLaws (fun r hr => (hWF1.2.2.1 r hr).2.2.2)
+      intro laws hsub
+      induction laws with
+      | nil => rfl
+      | cons hd tl ih =>
+        have hev : hd.afterCond.eval s1 = hd.afterCond.eval s2 :=
+          Formula.eval_congr_on_fluents hd.afterCond s1 s2 (fun f hf => hAg f (hsub hd (List.Mem.head tl) f hf))
+        unfold List.filter; rw [hev]
+        cases decide (hd.act = a) && hd.afterCond.eval s2 && targetApplicable (activeDesc R (nextModules K1 a)) hd with
+        | true => exact congrArg (List.cons hd) (ih (fun r hr => hsub r (List.Mem.tail hd hr)))
+        | false => exact ih (fun r hr => hsub r (List.Mem.tail hd hr))
+    have hInEq :
+        ((activeDesc R K1).sig.basicFluents.filter (fun f => containsNat (activeDesc R (nextModules K1 a)).sig.basicFluents f)).map
+          (fun f => CausalRule.mk (Head.lit ⟨f, s1 f⟩) (Formula.ofLit ⟨f, s1 f⟩)) =
+        ((activeDesc R K1).sig.basicFluents.filter (fun f => containsNat (activeDesc R (nextModules K1 a)).sig.basicFluents f)).map
+          (fun f => CausalRule.mk (Head.lit ⟨f, s2 f⟩) (Formula.ofLit ⟨f, s2 f⟩)) := by
+      suffices ∀ bs : List Fluent, (∀ f, f ∈ bs → f ∈ (activeDesc R K1).sig.allFluents) →
+          bs.map (fun f => CausalRule.mk (Head.lit ⟨f, s1 f⟩) (Formula.ofLit ⟨f, s1 f⟩)) =
+          bs.map (fun f => CausalRule.mk (Head.lit ⟨f, s2 f⟩) (Formula.ofLit ⟨f, s2 f⟩)) from
+        this _ (fun f hf => (mem_append_iff _ _ f).mpr (Or.inl ((mem_filter_iff _ _ f).mp hf).1))
+      intro bs hsub
+      induction bs with
+      | nil => rfl
+      | cons hd tl ih =>
+        show CausalRule.mk (Head.lit ⟨hd, s1 hd⟩) (Formula.ofLit ⟨hd, s1 hd⟩) :: _ =
+             CausalRule.mk (Head.lit ⟨hd, s2 hd⟩) (Formula.ofLit ⟨hd, s2 hd⟩) :: _
+        rw [hAg hd (hsub hd (List.Mem.head tl)), ih (fun f hf => hsub f (List.Mem.tail hd hf))]
+    rw [hDynEq, hInEq]
+  have hStepBod : TheoryBodiesIn (activeDesc R (nextModules K1 a)).sig.allFluents
+      (singleStepTheory R K1 s2 a (nextModules K1 a) Y) := by
+    intro r hr f hf
+    unfold singleStepTheory at hr
+    cases (mem_append_iff _ (initRules Y) r).mp hr with
+    | inr hinit =>
+      match (mem_map_iff _ Y r).mp hinit with
+      | ⟨_, _, hreq⟩ => rw [← hreq] at hf; cases hf
+    | inl hr1 => cases (mem_append_iff _ (inertiaRulesRAT _ _ s2) r).mp hr1 with
+      | inr hin =>
+        match (mem_map_iff _ _ r).mp hin with
+        | ⟨g, hg, hreq⟩ =>
+          rw [← hreq] at hf
+          have hgb : g ∈ (activeDesc R (nextModules K1 a)).sig.basicFluents :=
+            (containsNat_iff _ g).mp ((mem_filter_iff _ _ g).mp hg).2
+          have hf' : f ∈ (Formula.ofLit ⟨g, s2 g⟩).fluents := hf
+          unfold Formula.ofLit at hf'
+          have hfg : f = g := by
+            cases hsg : s2 g with
+            | true => rw [hsg] at hf'; have hf1 : f ∈ [g] := hf'; cases hf1 with | head => rfl | tail _ hm => cases hm
+            | false => rw [hsg] at hf'; have hf1 : f ∈ [g] := hf'; cases hf1 with | head => rfl | tail _ hm => cases hm
+          exact hfg ▸ (mem_append_iff _ _ g).mpr (Or.inl hgb)
+      | inl hr2 => cases (mem_append_iff (staticRules _) (dynamicRulesRAT _ _ s2 a) r).mp hr2 with
+        | inr hdyn =>
+          match (mem_map_iff _ _ r).mp hdyn with
+          | ⟨law, hlf, hreq⟩ =>
+            rw [← hreq] at hf
+            have hta := bool_and_right ((mem_filter_iff _ _ law).mp hlf).2
+            exact (listSubset_iff _ _).mp (bool_and_right hta) f hf
+        | inl hst =>
+          match (mem_map_iff _ _ r).mp hst with
+          | ⟨law, hlaw, hreq⟩ =>
+            rw [← hreq] at hf
+            exact (hWF1'.2.1 law hlaw).2 f hf
+  rw [hStepValEq] at hCE1
+  have hCE1_s2' : IsCE (activeDesc R (nextModules K1 a)).sig.allFluents
+      (singleStepTheory R K1 s2 a (nextModules K1 a) Y) s2' :=
+    (IsCE_congr_val hStepBod hAg').mp hCE1
+  have hCE2 : IsCE (activeDesc R (nextModules K2 a)).sig.allFluents
+      (singleStepTheory R K2 s2 a (nextModules K2 a) Y) s2' :=
+    (IsCE_congr_rules (activeDesc_sameElems R hK').2.2.1 (singleStepTheory_sameElems_K R hK hK' s2 a Y)).mp hCE1_s2'
+  exact ⟨hAdm2, hAdm2', hEna2, rfl, Y, hYmem2, hCE2⟩
+
+private theorem finite_choice_lits {P : Nat → List Lit → Prop} :
+    ∀ (n : Nat), (∀ t, t < n → ∃ Y, P t Y) → ∃ sel : Nat → List Lit, ∀ t, t < n → P t (sel t)
+  | 0, _ => ⟨fun _ => [], fun _ ht => False.elim (Nat.not_lt_zero _ ht)⟩
+  | n + 1, h => by
+    have ⟨sel0, hsel0⟩ := finite_choice_lits n (fun t ht => h t (Nat.lt_succ_of_lt ht))
+    have ⟨Yn, hYn⟩ := h n (Nat.lt_succ_self n)
+    refine ⟨fun t => if decide (t = n) then Yn else sel0 t, fun t ht => ?_⟩
+    cases hdec : decide (t = n) with
+    | true =>
+      dsimp only; rw [hdec]
+      have htn : t = n := of_decide_eq_true hdec
+      show P t Yn; rw [htn]; exact hYn
+    | false =>
+      dsimp only; rw [hdec]
+      have hne : t ≠ n := fun heq => by rw [decide_eq_true heq] at hdec; exact Bool.noConfusion hdec
+      show P t (sel0 t); exact hsel0 t (Nat.lt_of_le_of_ne (Nat.le_of_lt_succ ht) hne)
+
+private def canonActive (K0 : List ModId) (α : List Action) : Nat → List ModId
+  | 0 => K0
+  | t + 1 => match nthActOpt α t with
+    | some a => nextModules (canonActive K0 α t) a
+    | none => canonActive K0 α t
+
+/-- **T6 Tier-1 Spec Certification:** Theorem 5 directly satisfies Tier-1
+    `CausalTranslationBijectionSpec` linking `IsRATExecutionTrace`, `GammaIsCE`, and `DecodesTrace`
+    (zero `Classical.choice`, zero `Quot.sound`). -/
+theorem thm5_satisfies_spec (R : RATSystem) (hValid : ValidRATSystem R)
+    (c0 : RATConfig) (hSub0 : ∀ m, m ∈ c0.active → m ∈ R.modules) (α : List Action) :
+    CausalTranslationBijectionSpec
+      (IsRATExecutionTrace R c0 α)
+      (GammaIsCE R c0 α)
+      (DecodesTrace R α.length) := by
+  have ⟨hFwd, hRev⟩ := thm5_rat_causal_translation_bijection R hValid c0 α
+  intro cs
+  constructor
+  · intro ⟨hSame0, hAg0, hAdmCs0, hSteps⟩
+    let cs' : Nat → RATConfig := fun t =>
+      if t = 0 then c0 else ⟨canonActive c0.active α t, (cs t).state⟩
+    have hCs'0 : cs' 0 = c0 := rfl
+    have hCs'Next : ∀ (t : Nat) (ht : t < α.length),
+        (cs' (t + 1)).active = nextModules (cs' t).active α[t] := by
+      intro t ht
+      show canonActive c0.active α (t + 1) = nextModules (cs' t).active α[t]
+      unfold canonActive
+      rw [nthActOpt_eq_getElem α t ht]
+      cases t with
+      | zero => rfl
+      | succ k => rfl
+    have hEquiv : ∀ (t : Nat), t ≤ α.length →
+        SameElems (cs t).active (cs' t).active ∧
+        AgreeOn (activeDesc R (cs t).active).sig.allFluents (cs t).state (cs' t).state ∧
+        (∀ m, m ∈ (cs t).active → m ∈ R.modules) := by
+      intro t
+      induction t with
+      | zero =>
+        intro _
+        have hall0 := (activeDesc_sameElems R hSame0).2.2.1
+        exact ⟨hSame0, fun f hf => hAg0 f ((hall0 f).mp hf), fun m hm => hSub0 m ((hSame0 m).mp hm)⟩
+      | succ k ih =>
+        intro hkle
+        have hk : k < α.length := Nat.lt_of_succ_le hkle
+        have ⟨hSameK, _, hSubK⟩ := ih (Nat.le_of_lt hk)
+        have ⟨hActMod, hSameNextCs, _⟩ := hSteps k hk
+        have hSameNext : SameElems (cs (k + 1)).active (cs' (k + 1)).active := by
+          rw [hCs'Next k hk]
+          exact sameElems_trans hSameNextCs (nextModules_sameElems hSameK α[k])
+        have hSubNext : ∀ m, m ∈ (cs (k + 1)).active → m ∈ R.modules := fun m hm =>
+          nextModules_sub_modules R hSubK hActMod m ((hSameNextCs m).mp hm)
+        exact ⟨hSameNext, agreeOn_refl _ _, hSubNext⟩
+    have hAdmC0 : ratAdmissible R c0 :=
+      have ⟨hS0, hA0, hSubCs0⟩ := hEquiv 0 (Nat.zero_le _)
+      ratAdmissible_congr R hValid hSubCs0 hS0 hA0 hAdmCs0
+    have hSteps' : ∀ (t : Nat) (ht : t < α.length),
+        (match α[t] with | Action.ord _ => True | Action.load m => m ∈ R.modules | Action.unload m => m ∈ R.modules) ∧
+        ratStep R (cs' t) α[t] (cs' (t + 1)) := by
+      intro t ht
+      have ⟨hSameT, hAgT, hSubT⟩ := hEquiv t (Nat.le_of_lt ht)
+      have ⟨hActMod, _, hRatT⟩ := hSteps t ht
+      refine ⟨hActMod, ?_⟩
+      have hst := ratStep_congr_equiv R hValid hSubT hActMod hSameT hAgT (agreeOn_refl _ _) hRatT
+      show ratStep R (cs' t) α[t] ⟨canonActive c0.active α (t + 1), (cs (t + 1)).state⟩
+      have hactEq : canonActive c0.active α (t + 1) = nextModules (cs' t).active α[t] := hCs'Next t ht
+      rw [hactEq]
+      exact hst
+    have ⟨sel, hSel⟩ := finite_choice_lits α.length (P := fun t Y =>
+        match nthActOpt α t with
+        | some a =>
+          Y ∈ combinedInit R (cs' t).active (cs' (t + 1)).active (cs' t).state ∧
+          IsCE (activeDesc R (cs' (t + 1)).active).sig.allFluents
+            (singleStepTheory R (cs' t).active (cs' t).state a (cs' (t + 1)).active Y)
+            (cs' (t + 1)).state
+        | none => True)
+      (fun t ht => by
+        rw [nthActOpt_eq_getElem α t ht]; dsimp only
+        exact (hSteps' t ht).2.2.2.2.2)
+    have hRevSteps : ∀ (t : Nat) (ht : t < α.length),
+        (match α[t] with | Action.ord _ => True | Action.load m => m ∈ R.modules | Action.unload m => m ∈ R.modules) ∧
+        ratAdmissible R (cs' t) ∧
+        ratAdmissible R (cs' (t + 1)) ∧
+        isEnabledRAT R (cs' t).active α[t] (cs' t).state = true ∧
+        (cs' (t + 1)).active = nextModules (cs' t).active α[t] ∧
+        sel t ∈ combinedInit R (cs' t).active (cs' (t + 1)).active (cs' t).state ∧
+        IsCE (activeDesc R (cs' (t + 1)).active).sig.allFluents
+          (singleStepTheory R (cs' t).active (cs' t).state α[t] (cs' (t + 1)).active (sel t))
+          (cs' (t + 1)).state := by
+      intro t ht
+      have ⟨hActMod, hRat⟩ := hSteps' t ht
+      have hSt := hSel t ht
+      rw [nthActOpt_eq_getElem α t ht] at hSt; dsimp only at hSt
+      exact ⟨hActMod, hRat.1, hRat.2.1, hRat.2.2.1, hRat.2.2.2.1, hSt.1, hSt.2⟩
+    have ⟨hG, hDec'⟩ := hRev cs' sel hSub0 hCs'0 hAdmC0 hRevSteps
+    refine ⟨encodeTraceToGamma R α cs' sel, hG, ?_⟩
+    intro t htle
+    have ⟨hDecK, hDecAg⟩ := hDec' t htle
+    have ⟨hSameT, hAgT, _⟩ := hEquiv t htle
+    refine ⟨sameElems_trans hDecK (sameElems_symm hSameT), ?_⟩
+    intro f hf
+    have hfCs : f ∈ (activeDesc R (cs t).active).sig.allFluents :=
+      ((activeDesc_sameElems R (sameElems_trans hDecK (sameElems_symm hSameT))).2.2.1 f).mp hf
+    exact Eq.trans (hDecAg f hf) (hAgT f hfCs).symm
+  · intro ⟨J, hGamma, hDec⟩
+    have ⟨hAdmJ0, hStepsJ⟩ := hFwd J hGamma
+    have hSameJ0C0 : SameElems (decodeK R (J.actAt 0)) c0.active := by
+      intro m
+      unfold decodeK
+      rw [mem_filter_iff]
+      constructor
+      · intro ⟨hm, ha⟩
+        rw [hGamma.1 m hm] at ha
+        exact (containsNat_iff c0.active m).mp ha
+      · intro hm
+        exact ⟨hSub0 m hm, by rw [hGamma.1 m (hSub0 m hm)]; exact (containsNat_iff c0.active m).mpr hm⟩
+    have ⟨hSameJ0Cs0, hAgJ0Cs0⟩ := hDec 0 (Nat.zero_le _)
+    have hSameCs0C0 : SameElems (cs 0).active c0.active :=
+      sameElems_trans (sameElems_symm hSameJ0Cs0) hSameJ0C0
+    have hAgCs0C0 : AgreeOn (activeDesc R c0.active).sig.allFluents (cs 0).state c0.state := by
+      intro f hf
+      have hfJ0 : f ∈ (activeDesc R (decodeK R (J.actAt 0))).sig.allFluents :=
+        ((activeDesc_sameElems R hSameJ0C0).2.2.1 f).mpr hf
+      exact Eq.trans (hAgJ0Cs0 f hfJ0).symm (hGamma.2.1 f hfJ0)
+    have hSubJ : ∀ t, ∀ m, m ∈ decodeK R (J.actAt t) → m ∈ R.modules :=
+      fun _ m hm => ((mem_filter_iff _ R.modules m).mp hm).1
+    have hAdmCs0 : ratAdmissible R (cs 0) :=
+      ratAdmissible_congr R hValid (hSubJ 0) hSameJ0Cs0 hAgJ0Cs0 hAdmJ0
+    refine ⟨hSameCs0C0, hAgCs0C0, hAdmCs0, ?_⟩
+    intro t ht
+    have ⟨_, _, hActV, hNextBit, _, _⟩ := hGamma.2.2.2.2.2 t ht
+    have hActMod : match α[t] with | Action.ord _ => True | Action.load m => m ∈ R.modules | Action.unload m => m ∈ R.modules := by
+      cases ha : α[t] with
+      | ord _ => trivial
+      | load m => rw [ha] at hActV; exact hActV.1
+      | unload m => rw [ha] at hActV; exact hActV.1
+    have ⟨hSameJt, hAgJt⟩ := hDec t (Nat.le_of_lt ht)
+    have ⟨hSameJn, hAgJn⟩ := hDec (t + 1) ht
+    have hSameNextJ : SameElems (decodeK R (J.actAt (t + 1))) (nextModules (decodeK R (J.actAt t)) α[t]) := by
+      intro x
+      have h1 : x ∈ decodeK R (J.actAt (t + 1)) ↔ x ∈ decodeK R (nextActBit (J.actAt t) α[t]) := by
+        unfold decodeK; rw [mem_filter_iff, mem_filter_iff]
+        exact ⟨fun ⟨hm, ha⟩ => ⟨hm, (hNextBit x hm) ▸ ha⟩, fun ⟨hm, ha⟩ => ⟨hm, (hNextBit x hm).symm ▸ ha⟩⟩
+      exact Iff.trans h1 (decodeK_nextActBit_sameElems R (J.actAt t) α[t] hActV x)
+    have hSameNextCs : SameElems (cs (t + 1)).active (nextModules (cs t).active α[t]) :=
+      sameElems_trans (sameElems_symm hSameJn)
+        (sameElems_trans hSameNextJ (nextModules_sameElems hSameJt α[t]))
+    have hAgNextJ : AgreeOn (activeDesc R (nextModules (decodeK R (J.actAt t)) α[t])).sig.allFluents
+        (J.flAt (t + 1)) (cs (t + 1)).state := by
+      intro f hf
+      exact hAgJn f (((activeDesc_sameElems R hSameNextJ).2.2.1 f).mpr hf)
+    have hRatCs : ratStep R (cs t) α[t] ⟨nextModules (cs t).active α[t], (cs (t + 1)).state⟩ :=
+      ratStep_congr_equiv R hValid (hSubJ t) hActMod hSameJt hAgJt hAgNextJ (hStepsJ t ht)
+    exact ⟨hActMod, hSameNextCs, hRatCs⟩
 
 /-- **T6 (Corollary 3):** Decoded causal explanations of `Gamma_h^plan(R, C0)` correspond
     to valid length-`h` RAT executions with chosen action sequence `α`. -/

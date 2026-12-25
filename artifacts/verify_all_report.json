@@ -13,24 +13,24 @@
     "lake_build_ok": true,
     "verify_axioms_rc": 0,
     "challenge_rc": 0,
-    "verify_axioms_pins": 127,
-    "challenge_pins": 37,
+    "verify_axioms_pins": 133,
+    "challenge_pins": 39,
     "module_axiom_splits": {
       "ActionCert.CausalTranslation": [
         1,
-        11
+        12
       ],
       "ActionCert.Commutativity": [
         4,
-        4
+        5
       ],
       "ActionCert.FixedAndUnique": [
         15,
         7
       ],
       "ActionCert.HarnessModels": [
-        6,
-        10
+        7,
+        13
       ],
       "ActionCert.Preservation": [
         12,
@@ -53,8 +53,8 @@
   },
   "golden_vectors_parity": {
     "ok": true,
-    "emitted_sha256": "42c3053e2db736f1d6140ce25cd89758f0cb5096d6df8c2fd6da4f667818a3c5",
-    "disk_sha256": "42c3053e2db736f1d6140ce25cd89758f0cb5096d6df8c2fd6da4f667818a3c5",
+    "emitted_sha256": "410c062a6fd0612b0449c3e0393c8db335ba78fd0a5aa6afb29a0f2098916d62",
+    "disk_sha256": "410c062a6fd0612b0449c3e0393c8db335ba78fd0a5aa6afb29a0f2098916d62",
     "total_vectors": 128,
     "exact_matches": 128,
     "agreement_rate": 1.0,
@@ -133,17 +133,17 @@
     "disk_receipt_parity_ok": true,
     "anti_goodhart_vendor_excluded": true,
     "tier1_spec_loc": 37,
-    "project_owned_loc": 9619,
-    "tier1_percent": 0.3847,
+    "project_owned_loc": 10714,
+    "tier1_percent": 0.3453,
     "vendored_canon_loc": 4109,
-    "full_repo_loc": 13728,
-    "self_test_passed": 8,
-    "self_test_total": 8
+    "full_repo_loc": 14823,
+    "self_test_passed": 18,
+    "self_test_total": 18
   },
   "comparator": {
     "ok": true,
-    "comparator_hash": "008be71a89dca00cf3d2f5c1710f2a5c82d0d55e76c3d95424ece05b8593baf6",
-    "theorem_count": 37
+    "comparator_hash": "9c9bfe90bf1ba404b82652849f7625eb614d7f1d7ae0fa40e34e523b28423bd9",
+    "theorem_count": 39
   },
   "hygiene": {
     "ok": true,

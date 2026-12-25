@@ -7,30 +7,32 @@ project:
     Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 sorry, 0 native_decide) formal verification
     and zero-dependency Python reference evaluator for Jianmin Ji (arXiv:2611.12300),
     "Reconfigurable Action Theories: A Formal Foundation for Dynamically Composable Agent
-    Harnesses" (Artificial Intelligence, 2026). Consumes verbatim vendored `ConstellationCore
-    v1.5.0` across 4 pillars (`CertComb`, `PairwiseWitness`, `Protocol`, `WireJson`; 16 canon
-    references, `0` duplicate candidates) to formalize the complete 6-theorem RAT tower: T1
-    fixed-module equivalence (Prop. 1 & Cor. 1), T2 acyclic static closure uniqueness and
-    constructive successor evaluation (Props. 2-3), T3 independent extension projection
-    preservation (Def. 5, Lem. 1, Thm. 1 + Sec. 5.3 shared-policy blocker), T4 read-only
-    interface extension preservation (Thm. 2 + Cond. iii blocking violation), T5 jointly
-    independent load-order commutativity (Thm. 3 + Sec. 5.5 Witness A missing Hyp. iv and
-    Witness B unload-reload non-restoration), and T6 exact causal-theory translation `Gamma_h`
-    (Def. 6, Thm. 5, Cors. 2-3 + dropped `vis(f)` phantom-inertia counterexample), together with
-    four executable finite agent harness models (DeepSeek Table 1 7-stage policy plugin, Pi
-    echo/plan/MCP search, OpenHands report retention, and Connectome Harness2 `checkRatExtension`).
-    Across 13 positive Pure-Init Lean modules under `lean/` (`lake_dir = "lean"`, 12 project-owned
-    + 1 verbatim vendored `ConstellationCoreSingle.lean`, 47/47 Lake jobs), proves 127 audited
-    project-owned public theorems (67 zero-axiom `[]`, 60 `[propext]`, 0 `Classical.choice`, 0
-    `Quot.sound`) plus 254 vendored canon theorems (381 public theorems total), restates 24
-    anonymous headline examples with 37 `#guard_msgs` axiom pins (`6 []`, `31 [propext]`) in
-    `lean/Challenge.lean`, refutes 12/12 lowercase failing negative controls (`lean/neg/neg_01..12`),
-    verifies 128/128 Lean-emitted balanced golden vectors bit-for-bit against independent Python
-    `python/rat_ref.py` (`agreement_rate = 1.0`, `pearson_r = 1.0`, `max_abs_drift = 0.0`), and
-    enforces an Anti-Goodhart Dual-TCB Tier-1 boundary of 0.3847% (37 / 9,619 project-owned LOC
-    excluding 4,109 LOC vendored canon; 13,728 full-repo LOC, full-repo ratio 0.2695%, 0-LOC
-    delta vs. `rc trust-audit boundary`). Independently replayed across 5/5 Lean 4 kernels
-    (`con-leche`, `con-ron`, `lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`).
+    Harnesses" (arXiv, 2026, DOI 10.48550/arXiv.2611.12300). Consumes verbatim vendored
+    `ConstellationCore v1.5.0` across 4 pillars (`CertComb`, `PairwiseWitness`, `Protocol`,
+    `WireJson`; 16 canon references, `0` duplicate candidates) to formalize the complete
+    6-theorem RAT tower: T1 fixed-module equivalence (Prop. 1 & Cor. 1), T2 acyclic static
+    closure uniqueness and constructive successor evaluation (Props. 2-3), T3 independent
+    extension projection preservation (Def. 5, Lem. 1, Thm. 1 + Sec. 5.3 shared-policy blocker),
+    T4 read-only interface extension preservation (Thm. 2 + Cond. iii blocking violation), T5
+    jointly independent load-order commutativity (Thm. 3 + `LoadOrderCommutesSpec` + Sec. 5.5
+    Witness A missing Hyp. iv and Witness B unload-reload non-restoration), and T6 exact
+    causal-theory translation `Gamma_h` (Def. 6, Thm. 5 + `CausalTranslationBijectionSpec`,
+    Cors. 2-3 + dropped `vis(f)` phantom-inertia counterexample), together with four executable
+    finite agent harness models (DeepSeek Table 1 7-stage policy plugin, Pi echo/plan/MCP search,
+    OpenHands report retention, and Connectome Harness2 hardened `checkRatExtension`) and
+    concrete non-vacuity inhabitants. Across 13 positive Pure-Init Lean modules under `lean/`
+    (`lake_dir = "lean"`, 12 project-owned + 1 verbatim vendored `ConstellationCoreSingle.lean`,
+    47/47 Lake jobs), proves 133 audited project-owned public theorems (68 zero-axiom `[]`, 65
+    `[propext]`, 0 `Classical.choice`, 0 `Quot.sound`) plus 254 vendored canon theorems (387
+    public theorems total), restates 28 anonymous headline examples with 39 `#guard_msgs` axiom
+    pins (`6 []`, `33 [propext]`) in `lean/Challenge.lean`, refutes 12/12 lowercase failing
+    negative controls (`lean/neg/neg_01..12`), verifies 128/128 Lean-emitted balanced golden
+    vectors bit-for-bit against independent Python `python/rat_ref.py` (`agreement_rate = 1.0`,
+    `pearson_r = 1.0`, `max_abs_drift = 0.0`), and enforces an Anti-Goodhart Dual-TCB Tier-1
+    boundary of 0.3453% (37 / 10,714 project-owned LOC excluding 4,109 LOC vendored canon;
+    14,823 full-repo LOC, full-repo ratio 0.2496%, 0-LOC delta vs. `rc trust-audit boundary`).
+    Independently replayed across 5/5 Lean 4 kernels (`con-leche`, `con-ron`,
+    `lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`).
   authors:
     - "Jordan D. Endres"
   responsible_maintainers:
@@ -59,7 +61,7 @@ sources:
     relationship: "formalizes"
     license: "arXiv"
     author_endorsement: "none"
-    note: "Primary theoretical reference formalized in Pure-Init Lean 4.37.0 (127 audited project-owned public theorems across T1-T6, sharpness counterexamples, and 4 harness models) and verified 1:1 against 128 balanced golden vectors."
+    note: "Primary theoretical reference formalized in Pure-Init Lean 4.37.0 (133 audited project-owned public theorems across T1-T6, non-vacuity witnesses, sharpness counterexamples, and 4 harness models) and verified 1:1 against 128 balanced golden vectors."
   - title: "ConstellationCore v1.5.0: Shared Pure-Init Lean 4 Verification Canon (CertComb, PairwiseWitness, Protocol, WireJson)"
     authors:
       - "Jordan D. Endres"
@@ -95,7 +97,7 @@ automation:
         Pure-Init Lean 4.37.0 Lake build (`lake_dir = "lean"`), `#guard_msgs` exact axiom pinning,
         12/12 lowercase failing negative controls (`lean/neg/neg_*.lean`), Lean-to-Python exact
         golden-vector parity (128 balanced vectors across 8 families), zero-dep Python RAT
-        reference evaluator and polynomial-time extension checker, 8/8 Anti-Goodhart Dual-TCB
+        reference evaluator and polynomial-time extension checker, 18/18 Anti-Goodhart Dual-TCB
         self-tests, and `agy-verify` 5-kernel paranoid replay
       cost:
         hardware: "CPU-only Lean 4.37.0 + Python 3 verification (0 B GPU)"
@@ -106,7 +108,7 @@ automation:
     replays (`con-leche`, `con-ron`, `lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`)
     were independently machine-checked. Independent personal research by Jordan D. Endres; not
     affiliated with, endorsed by, or sponsored by USTC, Jianmin Ji, DeepSeek, OpenHands, Pi,
-    Elsevier, Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
+    Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
 
 status:
   scope: >-
@@ -114,11 +116,11 @@ status:
     project-owned modules + 1 verbatim vendored `ConstellationCoreSingle.lean`; 47/47 Lake jobs,
     0 `sorry`, 0 Mathlib), 12 lowercase failing negative controls (`lean/neg/neg_01..12.lean`),
     128 Lean-emitted balanced golden vectors (`agreement_rate = 1.0`, `pearson_r = 1.0`,
-    `max_abs_drift = 0.0`), zero-dep Python `python/{rat_ref,verify_parity}.py`, and 23 pytest
-    parity & governance tests. `lean/VerifyAxioms.lean` audits all 127 project-owned public
-    theorems (67 `[]`, 60 `[propext]`, 0 `Classical.choice`, 0 `Quot.sound`; plus 254 vendored
-    canon = 381 public theorems total). `lean/Challenge.lean` restates 24 anonymous headline
-    examples and axiom-pins 37 headline theorems (6 `[]`, 31 `[propext]`, 0 `Classical.choice`,
+    `max_abs_drift = 0.0`), zero-dep Python `python/{rat_ref,verify_parity}.py`, and 26 pytest
+    parity & governance tests. `lean/VerifyAxioms.lean` audits all 133 project-owned public
+    theorems (68 `[]`, 65 `[propext]`, 0 `Classical.choice`, 0 `Quot.sound`; plus 254 vendored
+    canon = 387 public theorems total). `lean/Challenge.lean` restates 28 anonymous headline
+    examples and axiom-pins 39 headline theorems (6 `[]`, 33 `[propext]`, 0 `Classical.choice`,
     0 `Quot.sound`, 0 `sorryAx`, 0 `native_decide`).
   sorry_count: 0
   sorry_in_definitions: 0
@@ -170,6 +172,9 @@ status:
     - declaration: "ActionCert.Commutativity.thm3_load_order_commutativity"
       file: "lean/ActionCert/Commutativity.lean"
       sorry_count: 0
+    - declaration: "ActionCert.Commutativity.thm3_satisfies_spec"
+      file: "lean/ActionCert/Commutativity.lean"
+      sorry_count: 0
     - declaration: "ActionCert.Commutativity.t5_witnessA_missing_hyp4_noncommutativity"
       file: "lean/ActionCert/Commutativity.lean"
       sorry_count: 0
@@ -177,6 +182,9 @@ status:
       file: "lean/ActionCert/Commutativity.lean"
       sorry_count: 0
     - declaration: "ActionCert.CausalTranslation.thm5_rat_causal_translation_bijection"
+      file: "lean/ActionCert/CausalTranslation.lean"
+      sorry_count: 0
+    - declaration: "ActionCert.CausalTranslation.thm5_satisfies_spec"
       file: "lean/ActionCert/CausalTranslation.lean"
       sorry_count: 0
     - declaration: "ActionCert.CausalTranslation.cor2_fixed_module_translation"

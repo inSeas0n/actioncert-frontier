@@ -6,8 +6,9 @@
     loading projection onto `Succ^0_K(s)`, and non-reconfiguring action projection preservation.
   - T3 Sharpness (Sec. 5.3): Shared-interface policy module `caused ⊥ if taskDone` kills all
     successors from `{taskDone}`.
-  - T4 (Thm. 2): Read-only shared-interface extension `ext_M(s, Y)` admissibility, core action
-    projection preservation on `F0`, and exact `load(M)` successor image characterization.
+  - T4 (Thm. 2): Read-only shared-interface extension `ext_M(s, Y)` admissibility, exact core
+    action projection preservation on `F0` (`thm2_part1_readonly_action_projection`), and
+    `load(M)` `ext_M(v, Y)` image inclusion + nonemptiness (`thm2_part2_readonly_load_nonempty_image`).
   - T4 Sharpness: Violating Condition (iii) (`nonexecutable finishTask if reg`) destroys core
     transition preservation.
 -/
@@ -1737,9 +1738,9 @@ theorem thm2_part1_readonly_action_projection (R : RATSystem) (K : List ModId) (
     rw [activeDesc_append_singleton] at hAdmU hAdmW ⊢
     exact ⟨hAdmU, hAdmW, hEnaU, hCE_U_w⟩
 
-/-- **T4 (Theorem 2(ii) Loading Image):** Loading a read-only extension `m` with no dynamic laws
-    for `load(m)` in `L^d[K]` reaches every `ext_M(v, Y)` for `v ∈ Succ^0_K(s)` and `Y ∈ Init_M(s)`
-    (and is always nonempty). -/
+/-- **T4 (Theorem 2(ii) Loading Image Inclusion & Nonemptiness):** Loading a read-only extension `m`
+    with no dynamic laws for `load(m)` in `L^d[K]` reaches every `ext_M(v, Y)` for `v ∈ Succ^0_K(s)`
+    and `Y ∈ Init_M(s)` (inclusion into the `load(m)` successor set and guaranteed nonemptiness). -/
 theorem thm2_part2_readonly_load_nonempty_image (R : RATSystem) (K : List ModId) (m : ModId)
     (qOrd : List Fluent) (hRO : IsReadOnlyExt R K m qOrd) (s : Valuation)
     (hAdmS : isAdmissibleDesc (activeDesc R K) s)

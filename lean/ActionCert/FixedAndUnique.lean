@@ -8,7 +8,8 @@
   - T1 Sharpness: Reconfiguring `load(m)` breaks fixed-`K` equivalence (`K' ≠ K`).
   - T2 (Prop. 2): Acyclic static dependency ordering on `F^d[K]` implies `|Cl_K(X)| <= 1`.
   - T2 (Prop. 3): Singleton initializer + acyclic total fluent ordering yields a constructive
-    unique successor evaluator `evalAcyclicStep` (soundness, completeness, uniqueness `<= 1`).
+    evaluator `evalAcyclicStep` with proved completeness (`prop3_evalAcyclicStep_complete`)
+    and successor uniqueness `|Succ_K(s, a)| <= 1` (`prop3_acyclic_unique_successor`).
   - T2 Sharpness: Cyclic static dependency `g1 ⇔ g2` admits 2 distinct causally explained states.
 -/
 import ActionCert.Semantics

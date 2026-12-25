@@ -19,11 +19,13 @@
     "ActionCert.Preservation.thm2_part2_readonly_load_nonempty_image",
     "ActionCert.Preservation.t4_cond3_blocking_violation_counterexample",
     "ActionCert.Commutativity.thm3_load_order_commutativity",
+    "ActionCert.Commutativity.thm3_satisfies_spec",
     "ActionCert.Commutativity.t5_witnessA_missing_hyp4_noncommutativity",
     "ActionCert.Commutativity.t5_witnessB_unload_reload_non_restoration",
     "ActionCert.CausalTranslation.thm5_gamma_ce_implies_rat_execution",
     "ActionCert.CausalTranslation.thm5_rat_execution_implies_gamma_ce",
     "ActionCert.CausalTranslation.thm5_rat_causal_translation_bijection",
+    "ActionCert.CausalTranslation.thm5_satisfies_spec",
     "ActionCert.CausalTranslation.cor2_fixed_module_translation",
     "ActionCert.CausalTranslation.cor3_bounded_planning_encoding",
     "ActionCert.CausalTranslation.t6_dropped_vis_phantom_inertia_counterexample",
@@ -48,23 +50,23 @@
   "lake_dir": "lean",
   "lean_toolchain": "leanprover/lean4:v4.37.0",
   "challenge_file": "lean/Challenge.lean",
-  "comparator_hash": "008be71a89dca00cf3d2f5c1710f2a5c82d0d55e76c3d95424ece05b8593baf6",
+  "comparator_hash": "9c9bfe90bf1ba404b82652849f7625eb614d7f1d7ae0fa40e34e523b28423bd9",
   "file_sha256": {
     "lean/ActionCert.lean": "bb403d021206023ee42476ac711cfb90f9301ddc849a661907eb9a927e7dc7c6",
-    "lean/ActionCert/CausalTranslation.lean": "84963cc1b395feaf3d99690001f5e6118ff29bc95a4af43370eb8743c7e28886",
-    "lean/ActionCert/Commutativity.lean": "2e6847744457ef36104ca4f68c92107a2237a07fc9a274821701c15317450202",
-    "lean/ActionCert/FixedAndUnique.lean": "b76efb152239999777baea8cf91e631da6a7b623fabc635a5d2b5c70499f9c8d",
-    "lean/ActionCert/HarnessModels.lean": "4c27e498ab6e4acbdf2cb4b877bca2a963ab20cf0463e09b0e4a53475ac175ed",
-    "lean/ActionCert/Preservation.lean": "591e47566cf31cbb5451a931b840e7bdbe3a37559f88ea506ae81952af175640",
+    "lean/ActionCert/CausalTranslation.lean": "7cec1cd003807a0a4879262deaba49acf0b1ddbeec56fc2a5c82bb3897c0babe",
+    "lean/ActionCert/Commutativity.lean": "3442547bab71203808b554bf06e83b92c3bf5f391aaf8e29e23e1f7b810695db",
+    "lean/ActionCert/FixedAndUnique.lean": "ae4959a2c31c0ccc8bf91a186ab9d80abf64d1ba789ab683408805c8410358cf",
+    "lean/ActionCert/HarnessModels.lean": "5ea1098d6a6850ed01e8ca390e8ecdc6527b901bbf35170f249151f6192afcbc",
+    "lean/ActionCert/Preservation.lean": "3a63356351e5cc750ddb35b3d0c1efd32f32f5e4fee8d039f1021d0db17470e2",
     "lean/ActionCert/Semantics.lean": "fcbe301aa74595664c1710e4d20062463c07e97f20ba7258250de0ad60ad8084",
     "lean/ActionCert/Spec/SecuritySpec.lean": "d21ae3a22ff711d85aa606a7fcdfa7f29ca0ffe220c5225e5de08fa40e4be51b",
     "lean/ActionCert/Syntax.lean": "67f91582fc6bf123ea7dbed06ad2878850af70cbc302f8251c33fe31e6ad51e8",
-    "lean/Challenge.lean": "c0bf116499ef194b28bc7745e4039e585457d1ec36709573bec27eac3d5b1d55",
-    "lean/EmitGoldenVectors.lean": "52411f6824965f21ca74525712a03cfa9950a1d9ce0ae6953b02c301094e38a0",
+    "lean/Challenge.lean": "d62723df1fa539042523c0053f553eec3c8ea9c055be616a76e7a2437f642448",
+    "lean/EmitGoldenVectors.lean": "399bcc281888511111932c51c7c28cadaf39628c304f75409ffd0b8195fbdf3d",
     "lean/Vendor/ConstellationCoreSingle.lean": "81612c0a66d0f6a78d5bf24e82d7f6deb6fae7819a8c57b4f40f1d01357256fc",
-    "lean/VerifyAxioms.lean": "f370443e3764e7a5bdc6cdec4d35a6f07bb818bbebcc3f8087ffba35d448ccfa",
+    "lean/VerifyAxioms.lean": "73a8d8ea886552cb3e9f0c3bc8cebd9388d1f1e110a4af37765cd860f75a0ce3",
     "lean/lake-manifest.json": "221411994fff74a0ee6afeeb38249aa3177e734a0ae6f01bb67fd74f56fe352f",
-    "lean/lakefile.toml": "cc47c60872bc4ceddb0a6da5781a1f4f8b6c9b9b13cccf3e4852006d3b8e0440",
+    "lean/lakefile.toml": "ee9cf041e677fd3fcded8f912985b9644d7dbf3c78192f2a75c97ff6bcc80edb",
     "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e"
   },
   "paranoid_kernel_receipt": {
@@ -79,8 +81,8 @@
     "kernels_skipped": [
       "lean4lean:incompatible_olean_header_v4.37.0"
     ],
-    "paranoid_theorems_checked": 37,
-    "note": "100% Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide, 0 grind, 0 Classical.choice, 0 Quot.sound; strictly <= {propext}: 6 zero-axiom [], 31 [propext] across the 37 Challenge.lean pins; 67 [] and 60 [propext] across all 127 audited project public theorems + vendored ConstellationCore v1.5.0); full NDJSON export of all 37 Challenge.lean theorems replays cleanly across lean-kernel-challenge, leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
+    "paranoid_theorems_checked": 39,
+    "note": "100% Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide, 0 grind, 0 Classical.choice, 0 Quot.sound; strictly <= {propext}: 6 zero-axiom [], 33 [propext] across the 39 Challenge.lean pins; 68 [] and 65 [propext] across all 133 audited project public theorems + vendored ConstellationCore v1.5.0); full NDJSON export of all 39 Challenge.lean theorems replays cleanly across lean-kernel-challenge, leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
     "verify_command": "agy-verify publish-audit --repos actioncert-frontier --include-staging --check-staging-meta --paranoid --palomar-ready --pretty"
   }
 }

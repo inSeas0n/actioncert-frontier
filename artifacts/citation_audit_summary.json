@@ -1,0 +1,99 @@
+{
+  "schema_version": "actioncert.citation_audit_summary.v1",
+  "manuscript": "docs/REPORT.md",
+  "version": "1.0.1",
+  "parse_model": "inherit (gemini-4-neon-xhigh)",
+  "compare_model": "inherit (gemini-4-neon-xhigh)",
+  "claim_model": "inherit (gemini-4-neon-xhigh)",
+  "total_references": 2,
+  "verdict_counts": {
+    "CORRECT": 1,
+    "SKIPPED": 1
+  },
+  "major_inconsistencies": 0,
+  "minor_inconsistencies": 0,
+  "fabricated_references": 0,
+  "correct_references": 1,
+  "skipped_non_paper_references": 1,
+  "claim_fact_check": {
+    "total_claims_checked": 107,
+    "supported": 73,
+    "contradicted": 0,
+    "inconclusive": 3,
+    "no_fulltext_software": 31
+  },
+  "references": [
+    {
+      "ref_id": "ref-1",
+      "status": "CORRECT",
+      "matched_source": "openalex",
+      "matched_fields": {
+        "title": {
+          "match": "yes",
+          "extracted": "Reconfigurable Action Theories: A Formal Foundation for Dynamically Composable Agent Harnesses",
+          "found": "Reconfigurable Action Theories: A Formal Foundation for Dynamically Composable Agent Harnesses"
+        },
+        "authors": {
+          "match": "yes",
+          "extracted": [
+            [
+              "Jianmin",
+              "Ji",
+              "person"
+            ]
+          ],
+          "found": [
+            "Jianmin Ji"
+          ]
+        },
+        "year": {
+          "match": "yes",
+          "extracted": "2026",
+          "found": "2026"
+        },
+        "journal": {
+          "match": "yes",
+          "extracted": "arXiv preprint arXiv:2611.12300",
+          "found": "arXiv"
+        },
+        "pages": {
+          "match": "n/a",
+          "extracted": null,
+          "found": null
+        },
+        "doi": {
+          "match": "yes",
+          "extracted": "10.48550/arxiv.2611.12300",
+          "found": "10.48550/arxiv.2611.12300"
+        }
+      },
+      "discrepancies": [],
+      "openalex_id": "W7225718174",
+      "crossref_doi": "10.48550/arxiv.2611.12300",
+      "arxiv_id": "2611.12300",
+      "source_urls": [
+        "https://openalex.org/W7225718174"
+      ],
+      "fulltext_source": "arxiv",
+      "fulltext_url": "https://arxiv.org/pdf/2611.12300.pdf"
+    },
+    {
+      "ref_id": "ref-2",
+      "status": "SKIPPED",
+      "matched_source": null,
+      "matched_fields": null,
+      "discrepancies": [
+        "Non-paper reference, skipped"
+      ],
+      "openalex_id": null,
+      "crossref_doi": null,
+      "arxiv_id": null,
+      "source_urls": [],
+      "fulltext_source": null,
+      "fulltext_url": null
+    }
+  ],
+  "status": "PASS",
+  "ok": true,
+  "passed": true
+}

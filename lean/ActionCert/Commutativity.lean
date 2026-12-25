@@ -604,6 +604,30 @@ theorem thm3_load_order_commutativity (R : RATSystem) (K : List ModId) (m n : Mo
     · refine ⟨YN, hYNmem, ?_, (IsCE_congr_val hBodN (agreeOn_symm hagN)).mp hsNCl.2⟩
       exact agreeOn_trans hsNCl.1 (agreeOn_symm (fun f hf => hagN f ((mem_append_iff _ _ f).mpr (Or.inl hf))))
 
+/-- **T5 Tier-1 Spec Certification:** Theorem 3 directly satisfies Tier-1 `LoadOrderCommutesSpec`
+    over the full post-load fluent domain `F[(K ++ [m]) ++ [n]]`. -/
+theorem thm3_satisfies_spec (R : RATSystem) (K : List ModId) (m n : ModId)
+    (s : Valuation)
+    (hAdm : isAdmissibleDesc (activeDesc R K) s)
+    (hJI : JointlyIndependent R K m n)
+    (hUniqK : UniqueClosureSpec (activeDesc R K).sig.allFluents (inClosureDesc (activeDesc R K) s))
+    (hEnaM : isEnabledRAT R K (Action.load m) s = true)
+    (hEnaN : isEnabledRAT R K (Action.load n) s = true)
+    (hInitUnch : InitUnchanged R K m n s)
+    (hNoBasK : NoBasicStaticHeads (activeDesc R K))
+    (hNoBasM : NoBasicStaticHeads (R.modOf m).desc)
+    (hNoBasN : NoBasicStaticHeads (R.modOf n).desc) :
+    LoadOrderCommutesSpec (activeDesc R ((K ++ [m]) ++ [n])).sig.allFluents
+      (fun w => ∃ s1, ratStep R ⟨K, s⟩ (Action.load m) ⟨K ++ [m], s1⟩ ∧
+                      ratStep R ⟨K ++ [m], s1⟩ (Action.load n) ⟨(K ++ [m]) ++ [n], w⟩)
+      (fun w => ∃ s2, ratStep R ⟨K, s⟩ (Action.load n) ⟨K ++ [n], s2⟩ ∧
+                      ratStep R ⟨K ++ [n], s2⟩ (Action.load m) ⟨(K ++ [n]) ++ [m], w⟩) := by
+  have ⟨hIff, hNonemp⟩ := thm3_load_order_commutativity R K m n s
+    hAdm hJI hUniqK hEnaM hEnaN hInitUnch hNoBasK hNoBasM hNoBasN
+  refine ⟨fun w => ⟨fun ⟨w', hmn, hag⟩ => ⟨w', (hIff w').mp hmn, hag⟩,
+                    fun ⟨w', hnm, hag⟩ => ⟨w', (hIff w').mpr hnm, hag⟩⟩,
+          hNonemp⟩
+
 /-! ### T5 Sharpness Witnesses (Section 5.5): Witness A (Hyp. iv) & Witness B (Unload-Reload) -/
 
 /-- **Sec. 5.5 Witness A:** Empty core, module `0` (`M`) introduces basic `x = 0` with static law

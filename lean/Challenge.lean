@@ -141,6 +141,23 @@ example (R : RATSystem) (K : List ModId) (m n : ModId) (s : Valuation)
             ratStep R ⟨K ++ [m], s1⟩ (Action.load n) ⟨(K ++ [m]) ++ [n], w⟩) :=
   thm3_load_order_commutativity R K m n s hAdmS hJI hUniqK hEnaM hEnaN hInitUnch hNoBasK hNoBasM hNoBasN
 
+example (R : RATSystem) (K : List ModId) (m n : ModId) (s : Valuation)
+    (hAdmS : isAdmissibleDesc (activeDesc R K) s)
+    (hJI : JointlyIndependent R K m n)
+    (hUniqK : UniqueClosureSpec (activeDesc R K).sig.allFluents (inClosureDesc (activeDesc R K) s))
+    (hEnaM : isEnabledRAT R K (Action.load m) s = true)
+    (hEnaN : isEnabledRAT R K (Action.load n) s = true)
+    (hInitUnch : InitUnchanged R K m n s)
+    (hNoBasK : NoBasicStaticHeads (activeDesc R K))
+    (hNoBasM : NoBasicStaticHeads (R.modOf m).desc)
+    (hNoBasN : NoBasicStaticHeads (R.modOf n).desc) :
+    LoadOrderCommutesSpec (activeDesc R ((K ++ [m]) ++ [n])).sig.allFluents
+      (fun w => ∃ s1, ratStep R ⟨K, s⟩ (Action.load m) ⟨K ++ [m], s1⟩ ∧
+                      ratStep R ⟨K ++ [m], s1⟩ (Action.load n) ⟨(K ++ [m]) ++ [n], w⟩)
+      (fun w => ∃ s2, ratStep R ⟨K, s⟩ (Action.load n) ⟨K ++ [n], s2⟩ ∧
+                      ratStep R ⟨K ++ [n], s2⟩ (Action.load m) ⟨(K ++ [n]) ++ [m], w⟩) :=
+  thm3_satisfies_spec R K m n s hAdmS hJI hUniqK hEnaM hEnaN hInitUnch hNoBasK hNoBasM hNoBasN
+
 example :
     (∃ s1, ratStep t5WitnessASystem ⟨[], fun _ => false⟩ (Action.load 0) ⟨[0], s1⟩ ∧
            ratStep t5WitnessASystem ⟨[0], s1⟩ (Action.load 1) ⟨[0, 1], fun f => decide (f = 0)⟩) ∧
@@ -181,6 +198,14 @@ example (R : RATSystem) (hValid : ValidRATSystem R) (c0 : RATConfig) (α : List 
       GammaIsCE R c0 α (encodeTraceToGamma R α cs sel) ∧
       DecodesTrace R α.length (encodeTraceToGamma R α cs sel) cs) :=
   thm5_rat_causal_translation_bijection R hValid c0 α
+
+example (R : RATSystem) (hValid : ValidRATSystem R)
+    (c0 : RATConfig) (hSub0 : ∀ m, m ∈ c0.active → m ∈ R.modules) (α : List Action) :
+    CausalTranslationBijectionSpec
+      (IsRATExecutionTrace R c0 α)
+      (GammaIsCE R c0 α)
+      (DecodesTrace R α.length) :=
+  thm5_satisfies_spec R hValid c0 hSub0 α
 
 example (R : RATSystem) (hValid : ValidRATSystem R) (K : List ModId) (s0 : Valuation)
     (α : List Action) (hNoReconf : ∀ a, a ∈ α → a.isReconf = false)
@@ -297,6 +322,10 @@ example : WireJsonLfSafeSpec :=
 #guard_msgs (whitespace := lax) in
 #print axioms ActionCert.Commutativity.thm3_load_order_commutativity
 
+/-- info: 'ActionCert.Commutativity.thm3_satisfies_spec' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ActionCert.Commutativity.thm3_satisfies_spec
+
 /-- info: 'ActionCert.Commutativity.t5_witnessA_missing_hyp4_noncommutativity' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ActionCert.Commutativity.t5_witnessA_missing_hyp4_noncommutativity
@@ -316,6 +345,10 @@ example : WireJsonLfSafeSpec :=
 /-- info: 'ActionCert.CausalTranslation.thm5_rat_causal_translation_bijection' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ActionCert.CausalTranslation.thm5_rat_causal_translation_bijection
+
+/-- info: 'ActionCert.CausalTranslation.thm5_satisfies_spec' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ActionCert.CausalTranslation.thm5_satisfies_spec
 
 /-- info: 'ActionCert.CausalTranslation.cor2_fixed_module_translation' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in

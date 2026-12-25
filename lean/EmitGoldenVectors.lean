@@ -234,17 +234,17 @@ private def t5Vectors : List String :=
   , stepVec "t5_05_h2_comm_log_audit" "T5_commutativity" "harness2" harness2Sys [h2AuditIndep, h2CacheIndep] [h2HoldoutSealed] h2LogAudit [h2AuditIndep, h2CacheIndep] [h2HoldoutSealed, h2AuditLogged] []
   , stepVec "t5_06_h2_comm_warm_cache" "T5_commutativity" "harness2" harness2Sys [h2CacheIndep, h2AuditIndep] [h2HoldoutSealed] h2WarmCache [h2CacheIndep, h2AuditIndep] [h2HoldoutSealed, h2CacheWarm] []
   -- 6 Witness A (missing Hyp. iv) non-commutativity probes (`t5WitnessASystem`)
-  , stepVec "t5_07_witA_load0_ok" "T5_commutativity" "t5witA" t5WitnessASystem [] [] (Action.load 0) [0] [0] [⟨0, true⟩]
-  , stepVec "t5_08_witA_load0_then_load1_ok" "T5_commutativity" "t5witA" t5WitnessASystem [0] [0] (Action.load 1) [0, 1] [0] [⟨1, false⟩]
+  , stepVec "t5_07_witA_load0_ok" "T5_commutativity" "t5witA" t5WitnessASystem [] [] (Action.load 0) [0] [] [⟨0, false⟩]
+  , stepVec "t5_08_witA_load0_then_load1_ok" "T5_commutativity" "t5witA" t5WitnessASystem [0] [] (Action.load 1) [0, 1] [0] [⟨1, false⟩]
   , stepVec "t5_09_witA_load1_first_ok" "T5_commutativity" "t5witA" t5WitnessASystem [] [] (Action.load 1) [1] [] [⟨1, false⟩]
   , stepVec "t5_10_witA_load1_then_load0_false_ok" "T5_commutativity" "t5witA" t5WitnessASystem [1] [] (Action.load 0) [1, 0] [] [⟨0, false⟩]
   , stepVec "t5_11_witA_load1_then_load0_true_fail" "T5_commutativity" "t5witA" t5WitnessASystem [1] [] (Action.load 0) [1, 0] [0] [⟨0, true⟩]
   , stepVec "t5_12_witA_load1_init_mismatch_fail" "T5_commutativity" "t5witA" t5WitnessASystem [1] [] (Action.load 0) [1, 0] [0] [⟨0, false⟩]
-  -- 4 Witness B (unload-reload non-restoration) probes (`t5WitnessBSystem`)
-  , stepVec "t5_13_witB_unload_drops_true" "T5_commutativity" "t5witB" t5WitnessBSystem [0] [0] (Action.unload 0) [] [] []
-  , stepVec "t5_14_witB_reload_resets_false" "T5_commutativity" "t5witB" t5WitnessBSystem [] [] (Action.load 0) [0] [] [⟨0, false⟩]
-  , stepVec "t5_15_witB_reload_cannot_restore_true" "T5_commutativity" "t5witB" t5WitnessBSystem [] [] (Action.load 0) [0] [0] [⟨0, false⟩]
-  , stepVec "t5_16_witB_reload_bogus_init_rejected" "T5_commutativity" "t5witB" t5WitnessBSystem [] [] (Action.load 0) [0] [0] [⟨0, true⟩]
+  -- 4 Witness B (connect + unload-reload non-restoration) probes (`t5WitnessBSystem`)
+  , stepVec "t5_13_witB_connect_sets_true" "T5_commutativity" "t5witB" t5WitnessBSystem [0] [] (Action.ord 0) [0] [0] []
+  , stepVec "t5_14_witB_unload_drops_true" "T5_commutativity" "t5witB" t5WitnessBSystem [0] [0] (Action.unload 0) [] [] []
+  , stepVec "t5_15_witB_reload_resets_false" "T5_commutativity" "t5witB" t5WitnessBSystem [] [] (Action.load 0) [0] [] [⟨0, false⟩]
+  , stepVec "t5_16_witB_reload_cannot_restore_true" "T5_commutativity" "t5witB" t5WitnessBSystem [] [] (Action.load 0) [0] [0] [⟨0, false⟩]
   ]
 
 /-! ### Family 6: T6 Causal Translation `Gamma_h` Visibility & Phantom Inertia Guard (16 vectors) -/

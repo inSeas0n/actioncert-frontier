@@ -130,20 +130,77 @@ private theorem completeLitList_singleton (f : Fluent) (b : Bool) :
         cases hmem with
         | tail _ h1 => cases h1⟩
 
-/-- Syntactic polynomial-time checker for Definition 5 (Independent Extension) over a reference state `sRef`. -/
+/-- Executable literal membership check for `CompleteLitList`. -/
+def containsLit (Y : List Lit) (l : Lit) : Bool :=
+  Y.any (fun x => decide (x = l))
+
+/-- Polynomial-time executable check for `CompleteLitList dom Y`. -/
+def checkCompleteLitList (dom : List Fluent) (Y : List Lit) : Bool :=
+  checkAll (fun l => containsNat dom l.fluent) Y &&
+  checkAll (fun f =>
+    let hasT := containsLit Y ⟨f, true⟩
+    let hasF := containsLit Y ⟨f, false⟩
+    (hasT && !hasF) || (!hasT && hasF)) dom
+
+/-- Polynomial-time syntactic stratification check: for each `q = qOrd[i]`, every static law
+    heading `q` uses only fluents in `baseAllowed ++ qOrd.take i` (and no `⊥` heads). -/
+def checkStratifiedOrderAux (laws : List StaticLaw) (allowed : List Fluent) : List Fluent → Bool
+  | [] => true
+  | q :: rest =>
+    checkAll (fun r =>
+      match r.head with
+      | Head.bot => false
+      | Head.lit l =>
+        if decide (l.fluent = q) then listSubset r.cond.fluents allowed else true) laws &&
+    checkStratifiedOrderAux laws (q :: allowed) rest
+
+def checkStratifiedOrder (laws : List StaticLaw) (baseAllowed qOrd : List Fluent) : Bool :=
+  checkStratifiedOrderAux laws baseAllowed qOrd
+
+/-- Kahn-peeling helper: fluent `f` is resolved if every literal-headed static law for `f`
+    references only fluents already in `resolved`. -/
+def staticDepsResolved (laws : List StaticLaw) (resolved : List Fluent) (f : Fluent) : Bool :=
+  checkAll (fun r =>
+    match r.head with
+    | Head.bot => true
+    | Head.lit l =>
+      if decide (l.fluent = f) then listSubset r.cond.fluents resolved else true) laws
+
+def checkStaticAcyclicLoop (laws : List StaticLaw) : Nat → List Fluent → List Fluent → Bool
+  | 0, _, remaining => remaining.isEmpty
+  | fuel + 1, resolved, remaining =>
+    if remaining.isEmpty then true
+    else
+      let ready := remaining.filter (staticDepsResolved laws resolved)
+      if ready.isEmpty then false
+      else
+        let nextRem := remaining.filter (fun f => !(containsNat ready f))
+        checkStaticAcyclicLoop laws fuel (ready ++ resolved) nextRem
+
+/-- Polynomial-time Kahn topological check that literal-headed static laws of `D` are acyclic
+    (rejects self-loops and multi-node cycles such as `50 <-> 51`). -/
+def checkStaticAcyclic (D : ActionDesc) : Bool :=
+  let nodes := D.sig.allFluents
+  checkStaticAcyclicLoop D.staticLaws (nodes.length + 1) [] nodes
+
+/-- Syntactic polynomial-time checker for Definition 5 (Independent Extension) over a reference
+    state `sRef`, enforcing static acyclicity and `CompleteLitList` initialization. -/
 def checkIndependentExt (R : RATSystem) (K : List ModId) (m : ModId) (sRef : Valuation) : Bool :=
   let DK := activeDesc R K
   let M := R.modOf m
   !(containsNat K m) &&
   checkWellFormedDesc DK &&
   checkWellFormedDesc M.desc &&
+  checkStaticAcyclic M.desc &&
   listDisjointNat M.desc.sig.allFluents DK.sig.allFluents &&
   listDisjointAct M.desc.sig.actions DK.sig.actions &&
   checkAll (fun r => !(decide (r.act = Action.load m))) DK.dynamicLaws &&
-  !(M.initFn sRef).isEmpty
+  !(M.initFn sRef).isEmpty &&
+  checkAll (checkCompleteLitList M.desc.sig.basicFluents) (M.initFn sRef)
 
 /-- Syntactic polynomial-time checker for Section 5.4 Conditions (i)-(iv) (Read-Only Extension)
-    given candidate stratification order `qOrd` and reference state `sRef`. -/
+    given candidate stratification order `qOrd` and reference state `sRef`, enforcing syntactic
+    stratification (`Fl(ψ) ⊆ F0 ∪ P ∪ qOrd.take i`) and `CompleteLitList` initialization. -/
 def checkReadOnlyExt (R : RATSystem) (K : List ModId) (m : ModId)
     (qOrd : List Fluent) (sRef : Valuation) : Bool :=
   let DK := activeDesc R K
@@ -158,6 +215,7 @@ def checkReadOnlyExt (R : RATSystem) (K : List ModId) (m : ModId)
   listSubset qOrd Q &&
   listSubset Q qOrd &&
   checkAll (staticHeadIn Q) M.desc.staticLaws &&
+  checkStratifiedOrder M.desc.staticLaws (DK.sig.allFluents ++ P) qOrd &&
   checkAll (fun r => containsNat P r.head.fluent) M.desc.dynamicLaws &&
   checkAll (fun r =>
     if containsAct DK.sig.actions r.act && !(r.act.isReconf)
@@ -167,7 +225,8 @@ def checkReadOnlyExt (R : RATSystem) (K : List ModId) (m : ModId)
     | Action.ord aid => !(containsAct DK.sig.actions (Action.ord aid))
     | Action.load _ => true
     | Action.unload _ => true) M.desc.nonExecLaws &&
-  !(M.initFn sRef).isEmpty
+  !(M.initFn sRef).isEmpty &&
+  checkAll (checkCompleteLitList P) (M.initFn sRef)
 
 /-- Syntactic polynomial-time checker for Theorem 3 (Jointly Independent Commuting Pair). -/
 def checkJointCommutativity (R : RATSystem) (K : List ModId) (m n : ModId) (sRef : Valuation) : Bool :=
@@ -247,7 +306,8 @@ def dsMutActions : List Action := dsEdit0 :: dsContents.map dsWrite
 def dsFileActions : List Action := dsRead :: dsMutActions
 
 def dsPolicyDesc : ActionDesc :=
-  { sig := { basicFluents := [dsSeen, dsFresh], definedFluents := [], actions := [] }
+  { sig := { basicFluents := [dsSeen, dsFresh], definedFluents := [],
+             actions := dsFileActions ++ dsContents.map dsExt }
     staticLaws := []
     dynamicLaws :=
       dsFileActions.flatMap (fun a =>
@@ -399,7 +459,7 @@ def piPlanSys : RATSystem :=
     modules := [piPlanMod]
     modOf := fun _ =>
       { id := piPlanMod
-        desc := { sig := { basicFluents := [piPlanMode], definedFluents := [], actions := [piLeavePlan] }
+        desc := { sig := { basicFluents := [piPlanMode], definedFluents := [], actions := [piWriteAct, piLeavePlan] }
                   staticLaws := []
                   dynamicLaws := [ { head := ⟨piPlanMode, false⟩, ifCond := Formula.top, act := piLeavePlan, afterCond := Formula.top } ]
                   nonExecLaws := [ ⟨piWriteAct, Formula.atom piPlanMode⟩ ] }
@@ -628,7 +688,7 @@ def h2CacheIndepMod : TheoryModule :=
 def h2PolicyAdvMod : TheoryModule :=
   { id := h2PolicyAdv
     desc :=
-      { sig := { basicFluents := [h2GpuLocked, h2AdvFlag], definedFluents := [], actions := [] }
+      { sig := { basicFluents := [h2GpuLocked, h2AdvFlag], definedFluents := [], actions := [h2CommitLocal] }
         staticLaws := []
         dynamicLaws := []
         -- Adversarial policy blocks core `commitLocal` when `gpuLocked`! Violates Cond. (iii) & Def. 5!
@@ -803,12 +863,262 @@ theorem harness2_audit_cache_jointly_independent :
     and rejects `policy_adv` (blocking `commitLocal` on `gpuLocked`) as `rejected`! -/
 theorem harness2_extension_checker_certified :
     let s0 := valOfTrue [h2HoldoutSealed]
+    checkWellFormedDesc dsPolicyDesc = true ∧
+    checkWellFormedDesc (piPlanSys.modOf piPlanMod).desc = true ∧
+    checkWellFormedDesc h2PolicyAdvMod.desc = true ∧
     checkRatExtension harness2Sys [] h2SkillRO [h2CanExec] s0 = ExtensionVerdict.readOnly ∧
     checkRatExtension harness2Sys [] h2AuditIndep [] s0 = ExtensionVerdict.independent ∧
     checkRatExtension harness2Sys [] h2CacheIndep [] s0 = ExtensionVerdict.independent ∧
     checkRatExtension harness2Sys [] h2PolicyAdv [] s0 = ExtensionVerdict.rejected ∧
     checkJointCommutativity harness2Sys [] h2AuditIndep h2CacheIndep s0 = true :=
-  ⟨by decide, by decide, by decide, by decide, by decide⟩
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+
+/-! ### Concrete Non-Vacuity Inhabitants (`ValidRATSystem`, `IsAcyclicStaticOrder`, `IsAcyclicStepOrder`) -/
+
+private theorem wellFormedDesc_union_noDef (d1 d2 : ActionDesc)
+    (hWF1 : WellFormedDesc d1) (hWF2 : WellFormedDesc d2)
+    (hDef1 : d1.sig.definedFluents = []) (hDef2 : d2.sig.definedFluents = []) :
+    WellFormedDesc (unionDesc d1 d2) ∧ (unionDesc d1 d2).sig.definedFluents = [] := by
+  have hDefU : (unionDesc d1 d2).sig.definedFluents = [] := by
+    unfold unionDesc unionSig; dsimp only; rw [hDef1, hDef2]; rfl
+  refine ⟨⟨fun f _ hfd => (by rw [hDefU] at hfd; cases hfd), ?_, ?_, ?_⟩, hDefU⟩
+  · intro r hr
+    cases (mem_append_iff d1.staticLaws d2.staticLaws r).mp hr with
+    | inl hr1 =>
+      exact ⟨fun l hl => (union_allFluents_sameElems d1.sig d2.sig l.fluent).mpr
+               ((mem_append_iff _ _ _).mpr (Or.inl ((hWF1.2.1 r hr1).1 l hl))),
+             fun f hf => (union_allFluents_sameElems d1.sig d2.sig f).mpr
+               ((mem_append_iff _ _ _).mpr (Or.inl ((hWF1.2.1 r hr1).2 f hf)))⟩
+    | inr hr2 =>
+      exact ⟨fun l hl => (union_allFluents_sameElems d1.sig d2.sig l.fluent).mpr
+               ((mem_append_iff _ _ _).mpr (Or.inr ((hWF2.2.1 r hr2).1 l hl))),
+             fun f hf => (union_allFluents_sameElems d1.sig d2.sig f).mpr
+               ((mem_append_iff _ _ _).mpr (Or.inr ((hWF2.2.1 r hr2).2 f hf)))⟩
+  · intro r hr
+    cases (mem_append_iff d1.dynamicLaws d2.dynamicLaws r).mp hr with
+    | inl hr1 =>
+      exact ⟨(mem_append_iff _ _ _).mpr (Or.inl (hWF1.2.2.1 r hr1).1),
+             (mem_append_iff _ _ _).mpr (Or.inl (hWF1.2.2.1 r hr1).2.1),
+             fun f hf => (union_allFluents_sameElems d1.sig d2.sig f).mpr
+               ((mem_append_iff _ _ _).mpr (Or.inl ((hWF1.2.2.1 r hr1).2.2.1 f hf))),
+             fun f hf => (union_allFluents_sameElems d1.sig d2.sig f).mpr
+               ((mem_append_iff _ _ _).mpr (Or.inl ((hWF1.2.2.1 r hr1).2.2.2 f hf)))⟩
+    | inr hr2 =>
+      exact ⟨(mem_append_iff _ _ _).mpr (Or.inr (hWF2.2.2.1 r hr2).1),
+             (mem_append_iff _ _ _).mpr (Or.inr (hWF2.2.2.1 r hr2).2.1),
+             fun f hf => (union_allFluents_sameElems d1.sig d2.sig f).mpr
+               ((mem_append_iff _ _ _).mpr (Or.inr ((hWF2.2.2.1 r hr2).2.2.1 f hf))),
+             fun f hf => (union_allFluents_sameElems d1.sig d2.sig f).mpr
+               ((mem_append_iff _ _ _).mpr (Or.inr ((hWF2.2.2.1 r hr2).2.2.2 f hf)))⟩
+  · intro r hr
+    cases (mem_append_iff d1.nonExecLaws d2.nonExecLaws r).mp hr with
+    | inl hr1 =>
+      exact ⟨(mem_append_iff _ _ _).mpr (Or.inl (hWF1.2.2.2 r hr1).1),
+             fun f hf => (union_allFluents_sameElems d1.sig d2.sig f).mpr
+               ((mem_append_iff _ _ _).mpr (Or.inl ((hWF1.2.2.2 r hr1).2 f hf)))⟩
+    | inr hr2 =>
+      exact ⟨(mem_append_iff _ _ _).mpr (Or.inr (hWF2.2.2.2 r hr2).1),
+             fun f hf => (union_allFluents_sameElems d1.sig d2.sig f).mpr
+               ((mem_append_iff _ _ _).mpr (Or.inr ((hWF2.2.2.2 r hr2).2 f hf)))⟩
+
+/-- **Non-Vacuity Witness (T6 `ValidRATSystem`):** Concrete inhabitant certifying that
+    `openHandsSys` satisfies every obligation of `ValidRATSystem`. -/
+theorem openhands_is_valid_rat_system : ValidRATSystem openHandsSys := by
+  have hWFCore : WellFormedDesc openHandsSys.core := checkWellFormedDesc_sound _ (by decide)
+  have hWFMod0 : WellFormedDesc (openHandsSys.modOf ohExtraMod).desc :=
+    checkWellFormedDesc_sound _ (by decide)
+  have hWFMod : ∀ m, WellFormedDesc (openHandsSys.modOf m).desc := fun _ => hWFMod0
+  have hFold : ∀ (K : List ModId) (acc : ActionDesc),
+      WellFormedDesc acc → acc.sig.definedFluents = [] →
+      WellFormedDesc (K.foldl (fun a m => unionDesc a (openHandsSys.modOf m).desc) acc) := by
+    intro K
+    induction K with
+    | nil => intro acc hWF _; exact hWF
+    | cons hd tl ih =>
+      intro acc hWF hDef
+      have ⟨hWF', hDef'⟩ := wellFormedDesc_union_noDef acc (openHandsSys.modOf hd).desc hWF (hWFMod hd) hDef rfl
+      exact ih (unionDesc acc (openHandsSys.modOf hd).desc) hWF' hDef'
+  refine ⟨checkNoDupFluents_sound _ (by decide), hWFCore, fun m _ => hWFMod m,
+          fun K _ => hFold K openHandsSys.core hWFCore rfl, ?_⟩
+  intro _ _ _ _ _
+  refine ⟨fun _ _ _ => rfl, ?_⟩
+  intro _ Y hY l hl
+  have hYeq : Y = [⟨ohResultReturned, false⟩] := by
+    cases hY with | head => rfl | tail _ hm => cases hm
+  rw [hYeq] at hl
+  cases hl with
+  | head => exact List.Mem.head []
+  | tail _ hm => cases hm
+
+/-- **Non-Vacuity Witness (T2 `IsAcyclicStaticOrder`):** Concrete non-trivial inhabitant
+    certifying `h2SkillROMod.desc` admits acyclic defined-fluent order `[h2CanExec]`. -/
+theorem h2_skill_ro_is_acyclic_static_order :
+    IsAcyclicStaticOrder h2SkillROMod.desc [h2CanExec] := by
+  refine ⟨fun _ => Iff.rfl, ?_, ?_⟩
+  · intro f hfb hfd
+    cases hfd with
+    | head =>
+      cases hfb with
+      | tail _ h1 => cases h1 with
+        | tail _ h2 => cases h2
+    | tail _ h1 => cases h1
+  · intro _ _ r hr _ _ _ f hf
+    cases hr with
+    | head =>
+      cases hf with
+      | head => exact Or.inl (List.Mem.tail _ (List.Mem.head []))
+      | tail _ h1 => cases h1 with
+        | head => exact Or.inl (List.Mem.head _)
+        | tail _ h2 => cases h2
+    | tail _ h1 => cases h1 with
+      | head =>
+        cases hf with
+        | head => exact Or.inl (List.Mem.tail _ (List.Mem.head []))
+        | tail _ h2 => cases h2 with
+          | head => exact Or.inl (List.Mem.head _)
+          | tail _ h3 => cases h3
+      | tail _ h2 => cases h2
+
+/-- **Non-Vacuity Witness (T2 `IsAcyclicStepOrder`):** Concrete non-trivial inhabitant
+    certifying the live Harness2 `load(skill_ro)` single-step causal rules admit acyclic
+    total fluent ordering `[0, 1, 2, 3, 4]`. -/
+theorem h2_load_skill_is_acyclic_step_order :
+    IsAcyclicStepOrder
+      (staticRules (activeDesc harness2Sys [h2SkillRO]) ++
+        dynamicRulesRAT (activeDesc harness2Sys []) (activeDesc harness2Sys [h2SkillRO])
+          (valOfTrue []) (Action.load h2SkillRO))
+      (activeDesc harness2Sys [h2SkillRO]).sig.allFluents
+      [h2GpuLocked, h2DirtyRepo, h2HoldoutSealed, h2SkillReady, h2CanExec] := by
+  refine ⟨checkNoDupFluents_sound _ (by decide), ?_, ?_, ?_⟩
+  · intro x
+    show x ∈ [0, 1, 2, 3, 4] ↔ x ∈ [0, 1, 2, 0, 3, 4]
+    constructor
+    · intro h
+      cases h with
+      | head => exact List.Mem.head _
+      | tail _ h1 => cases h1 with
+        | head => exact List.Mem.tail _ (List.Mem.head _)
+        | tail _ h2 => cases h2 with
+          | head => exact List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))
+          | tail _ h3 => cases h3 with
+            | head => exact List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))
+            | tail _ h4 => cases h4 with
+              | head => exact List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))
+              | tail _ h5 => cases h5
+    · intro h
+      cases h with
+      | head => exact List.Mem.head _
+      | tail _ h1 => cases h1 with
+        | head => exact List.Mem.tail _ (List.Mem.head _)
+        | tail _ h2 => cases h2 with
+          | head => exact List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))
+          | tail _ h3 => cases h3 with
+            | head => exact List.Mem.head _
+            | tail _ h4 => cases h4 with
+              | head => exact List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))
+              | tail _ h5 => cases h5 with
+                | head => exact List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))
+                | tail _ h6 => cases h6
+  · intro r hr f hf
+    change r ∈ staticRules h2SkillROMod.desc at hr
+    cases hr with
+    | head =>
+      cases hf with
+      | head => exact List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))
+      | tail _ h1 => cases h1 with
+        | head => exact List.Mem.head _
+        | tail _ h2 => cases h2
+    | tail _ h1 => cases h1 with
+      | head =>
+        cases hf with
+        | head => exact List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))
+        | tail _ h2 => cases h2 with
+          | head => exact List.Mem.head _
+          | tail _ h3 => cases h3
+      | tail _ h2 => cases h2
+  · intro i hi r hr l hh hlf f hf
+    change r ∈ staticRules h2SkillROMod.desc at hr
+    have h4 : l.fluent = 4 := by
+      cases hr with
+      | head => exact congrArg Lit.fluent (Head.lit.inj hh).symm
+      | tail _ h1 => cases h1 with
+        | head => exact congrArg Lit.fluent (Head.lit.inj hh).symm
+        | tail _ h2 => cases h2
+    have hord4 : ([0, 1, 2, 3, 4] : List Fluent)[i] = 4 := hlf.symm.trans h4
+    have hi4 : i = 4 := by
+      cases i with
+      | zero => have h0 : (0 : Nat) = 4 := hord4; cases h0
+      | succ i1 => cases i1 with
+        | zero => have h1 : (1 : Nat) = 4 := hord4; cases h1
+        | succ i2 => cases i2 with
+          | zero => have h2 : (2 : Nat) = 4 := hord4; cases h2
+          | succ i3 => cases i3 with
+            | zero => have h3 : (3 : Nat) = 4 := hord4; cases h3
+            | succ i4 => cases i4 with
+              | zero => rfl
+              | succ k =>
+                exact False.elim (Nat.not_lt_zero k
+                  (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
+                    (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
+                      (Nat.lt_of_succ_lt_succ hi))))))
+    subst hi4
+    show f ∈ ([0, 1, 2, 3] : List Fluent)
+    cases hr with
+    | head =>
+      cases hf with
+      | head => exact List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))
+      | tail _ h1 => cases h1 with
+        | head => exact List.Mem.head _
+        | tail _ h2 => cases h2
+    | tail _ h1 => cases h1 with
+      | head =>
+        cases hf with
+        | head => exact List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))
+        | tail _ h2 => cases h2 with
+          | head => exact List.Mem.head _
+          | tail _ h3 => cases h3
+      | tail _ h2 => cases h2
+
+/-- Negative witness system for A3: private (`50 <-> 51`) and shared-interface (`0` + `50 <-> 51`)
+    cyclic modules MUST be classified `ExtensionVerdict.rejected` by `checkRatExtension`. -/
+def h2PrivateCyclicMod : TheoryModule :=
+  { id := 5
+    desc :=
+      { sig := { basicFluents := [], definedFluents := [50, 51], actions := [] }
+        staticLaws :=
+          [ ⟨Head.lit ⟨50, true⟩, Formula.atom 51⟩
+          , ⟨Head.lit ⟨50, false⟩, Formula.neg (Formula.atom 51)⟩
+          , ⟨Head.lit ⟨51, true⟩, Formula.atom 50⟩
+          , ⟨Head.lit ⟨51, false⟩, Formula.neg (Formula.atom 50)⟩ ]
+        dynamicLaws := []
+        nonExecLaws := [] }
+    initFn := fun _ => [[]] }
+
+def h2SharedCyclicMod : TheoryModule :=
+  { id := 6
+    desc :=
+      { sig := { basicFluents := [h2GpuLocked], definedFluents := [50, 51], actions := [] }
+        staticLaws :=
+          [ ⟨Head.lit ⟨50, true⟩, Formula.and (Formula.atom 51) (Formula.neg (Formula.atom h2GpuLocked))⟩
+          , ⟨Head.lit ⟨50, false⟩, Formula.or (Formula.neg (Formula.atom 51)) (Formula.atom h2GpuLocked)⟩
+          , ⟨Head.lit ⟨51, true⟩, Formula.atom 50⟩
+          , ⟨Head.lit ⟨51, false⟩, Formula.neg (Formula.atom 50)⟩ ]
+        dynamicLaws := []
+        nonExecLaws := [] }
+    initFn := fun _ => [[]] }
+
+def h2CyclicProbeSys : RATSystem :=
+  { core := h2CoreDesc
+    modules := [5, 6]
+    modOf := fun id => if id = 5 then h2PrivateCyclicMod else h2SharedCyclicMod }
+
+theorem cyclic_extensions_rejected_certified :
+    let s0 := valOfTrue [h2HoldoutSealed]
+    checkRatExtension h2CyclicProbeSys [] 5 [50, 51] s0 = ExtensionVerdict.rejected ∧
+    checkRatExtension h2CyclicProbeSys [] 5 [51, 50] s0 = ExtensionVerdict.rejected ∧
+    checkRatExtension h2CyclicProbeSys [] 6 [50, 51] s0 = ExtensionVerdict.rejected ∧
+    checkRatExtension h2CyclicProbeSys [] 6 [51, 50] s0 = ExtensionVerdict.rejected :=
+  ⟨by decide, by decide, by decide, by decide⟩
 
 /-! ### Compositional Capstones & ConstellationCore WireJson Reuse -/
 

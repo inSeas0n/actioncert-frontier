@@ -1,7 +1,7 @@
 """Zero-dependency independent Python reference evaluator for Reconfigurable Action Theories (RAT).
 
 Paper: Jianmin Ji, "Reconfigurable Action Theories: A Formal Foundation for
-Dynamically Composable Agent Harnesses" (arXiv:2611.12300, Artificial Intelligence, 2026).
+Dynamically Composable Agent Harnesses" (arXiv:2611.12300, 2026).
 
 Implements an independent executable reference evaluator mirroring the Pure-Init Lean 4.37.0
 semantics in `lean/ActionCert/`, plus polynomial-time `check_rat_extension` and
@@ -564,6 +564,54 @@ def check_no_basic_static_heads(desc: ActionDesc) -> bool:
     return all(r.head.kind == "bot" or (r.head.lit is not None and r.head.lit.fluent not in bset) for r in desc.static_laws)
 
 
+def check_complete_lit_list(dom: Sequence[Fluent], init_y: Sequence[Lit]) -> bool:
+    dom_set = set(dom)
+    if not all(lit.fluent in dom_set for lit in init_y):
+        return False
+    y_set = set(init_y)
+    for f in dom:
+        has_t = Lit(f, True) in y_set
+        has_f = Lit(f, False) in y_set
+        if has_t == has_f:
+            return False
+    return True
+
+
+def check_stratified_order(
+    laws: Sequence[StaticLaw], base_allowed: Iterable[Fluent], q_ord: Sequence[Fluent]
+) -> bool:
+    allowed = set(base_allowed)
+    for q in q_ord:
+        for r in laws:
+            if r.head.kind == "bot" or r.head.lit is None:
+                return False
+            if r.head.lit.fluent == q and not all(f in allowed for f in r.cond.fluents()):
+                return False
+        allowed.add(q)
+    return True
+
+
+def check_static_acyclic(desc: ActionDesc) -> bool:
+    remaining = list(dict.fromkeys(desc.sig.all_fluents))
+    resolved: set[Fluent] = set()
+    while remaining:
+        ready = [
+            f
+            for f in remaining
+            if all(
+                all(dep in resolved for dep in r.cond.fluents())
+                for r in desc.static_laws
+                if r.head.kind == "lit" and r.head.lit is not None and r.head.lit.fluent == f
+            )
+        ]
+        if not ready:
+            return False
+        resolved.update(ready)
+        ready_set = set(ready)
+        remaining = [f for f in remaining if f not in ready_set]
+    return True
+
+
 def check_independent_ext(
     sys: RATSystem, active: Sequence[ModId], mod_id: ModId, s_ref: Valuation
 ) -> bool:
@@ -573,13 +621,18 @@ def check_independent_ext(
         return False
     if not (check_well_formed_desc(dk) and check_well_formed_desc(mod.desc)):
         return False
+    if not check_static_acyclic(mod.desc):
+        return False
     if not set(mod.desc.sig.all_fluents).isdisjoint(dk.sig.all_fluents):
         return False
     if not set(mod.desc.sig.actions).isdisjoint(dk.sig.actions):
         return False
     if any(r.act == Action.load(mod_id) for r in dk.dynamic_laws):
         return False
-    return len(mod.init_fn(s_ref)) > 0
+    inits = mod.init_fn(s_ref)
+    return len(inits) > 0 and all(
+        check_complete_lit_list(mod.desc.sig.basic_fluents, y) for y in inits
+    )
 
 
 def check_read_only_ext(
@@ -602,7 +655,12 @@ def check_read_only_ext(
         return False
     if len(q_ord) != len(set(q_ord)) or set(q_ord) != set(priv_d):
         return False
-    if not all(r.head.kind == "lit" and r.head.lit is not None and r.head.lit.fluent in priv_d for r in mod.desc.static_laws):
+    if not all(
+        r.head.kind == "lit" and r.head.lit is not None and r.head.lit.fluent in priv_d
+        for r in mod.desc.static_laws
+    ):
+        return False
+    if not check_stratified_order(mod.desc.static_laws, list(dk.sig.all_fluents) + priv_b, q_ord):
         return False
     if not all(r.head.fluent in priv_b for r in mod.desc.dynamic_laws):
         return False
@@ -613,7 +671,8 @@ def check_read_only_ext(
     for r in mod.desc.non_exec_laws:
         if r.act.kind == "ord" and r.act in dk_acts:
             return False
-    return len(mod.init_fn(s_ref)) > 0
+    inits = mod.init_fn(s_ref)
+    return len(inits) > 0 and all(check_complete_lit_list(priv_b, y) for y in inits)
 
 
 def check_joint_commutativity(
@@ -758,9 +817,9 @@ def build_t5_witness_b_system() -> RATSystem:
     mod0 = TheoryModule(
         id=0,
         desc=ActionDesc(
-            sig=Signature(basic_fluents=(0,), defined_fluents=(), actions=()),
+            sig=Signature(basic_fluents=(0,), defined_fluents=(), actions=(Action.ord(0),)),
             static_laws=(),
-            dynamic_laws=(),
+            dynamic_laws=(DynamicLaw(Lit(0, True), Formula.top(), Action.ord(0), Formula.top()),),
             non_exec_laws=(),
         ),
         init_fn=lambda _: [[Lit(0, False)]],
@@ -838,7 +897,7 @@ def build_deepseek_system() -> RATSystem:
     policy_mod = TheoryModule(
         id=ds_policy_mod,
         desc=ActionDesc(
-            sig=Signature(basic_fluents=(ds_seen, ds_fresh), defined_fluents=(), actions=()),
+            sig=Signature(basic_fluents=(ds_seen, ds_fresh), defined_fluents=(), actions=file_acts + exts),
             static_laws=(),
             dynamic_laws=tuple(pol_dyn),
             non_exec_laws=pol_nonexec,
@@ -894,7 +953,7 @@ def build_pi_plan_system() -> RATSystem:
     mod = TheoryModule(
         id=1,
         desc=ActionDesc(
-            sig=Signature(basic_fluents=(1,), defined_fluents=(), actions=(Action.ord(1),)),
+            sig=Signature(basic_fluents=(1,), defined_fluents=(), actions=(Action.ord(0), Action.ord(1))),
             static_laws=(),
             dynamic_laws=(DynamicLaw(Lit(1, False), Formula.top(), Action.ord(1), Formula.top()),),
             non_exec_laws=(NonExecLaw(Action.ord(0), Formula.atom(1)),),
@@ -1012,7 +1071,7 @@ def build_harness2_system() -> RATSystem:
     policy_adv = TheoryModule(
         id=4,
         desc=ActionDesc(
-            sig=Signature(basic_fluents=(0, 7), defined_fluents=(), actions=()),
+            sig=Signature(basic_fluents=(0, 7), defined_fluents=(), actions=(Action.ord(1),)),
             static_laws=(),
             dynamic_laws=(),
             non_exec_laws=(NonExecLaw(Action.ord(1), Formula.atom(0)),),

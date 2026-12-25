@@ -1,6 +1,6 @@
 [project]
 name = "actioncert-frontier"
-version = "1.0.0"
+version = "1.0.1"
 description = "Pure-Init Lean 4.37.0 verification and zero-dependency Python reference evaluator for Reconfigurable Action Theories (arXiv:2611.12300)."
 requires-python = ">=3.11"
 license = { text = "MIT" }

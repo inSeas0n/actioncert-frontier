@@ -1,7 +1,7 @@
 /-
-  VerifyAxioms — Exhaustive Pure-Init Axiom Audit Across All 127 Project-Owned Public Theorems
+  VerifyAxioms — Exhaustive Pure-Init Axiom Audit Across All 133 Project-Owned Public Theorems
   Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide, 0 Classical.choice, 0 Quot.sound).
-  Every theorem depends strictly on `<= {propext}` (67 zero-axiom `[]`, 60 `[propext]`).
+  Every theorem depends strictly on `<= {propext}` (68 zero-axiom `[]`, 65 `[propext]`).
 -/
 import ActionCert
 
@@ -47,6 +47,10 @@ import ActionCert
 #guard_msgs (whitespace := lax) in
 #print axioms ActionCert.CausalTranslation.thm5_rat_causal_translation_bijection
 
+/-- info: 'ActionCert.CausalTranslation.thm5_satisfies_spec' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ActionCert.CausalTranslation.thm5_satisfies_spec
+
 /-- info: 'ActionCert.CausalTranslation.cor3_bounded_planning_encoding' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ActionCert.CausalTranslation.cor3_bounded_planning_encoding
@@ -80,6 +84,10 @@ import ActionCert
 /-- info: 'ActionCert.Commutativity.thm3_load_order_commutativity' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ActionCert.Commutativity.thm3_load_order_commutativity
+
+/-- info: 'ActionCert.Commutativity.thm3_satisfies_spec' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ActionCert.Commutativity.thm3_satisfies_spec
 
 /-- info: 'ActionCert.Commutativity.t5_witnessA_missing_hyp4_noncommutativity' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
@@ -236,6 +244,22 @@ import ActionCert
 /-- info: 'ActionCert.HarnessModels.harness2_extension_checker_certified' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
 #print axioms ActionCert.HarnessModels.harness2_extension_checker_certified
+
+/-- info: 'ActionCert.HarnessModels.openhands_is_valid_rat_system' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ActionCert.HarnessModels.openhands_is_valid_rat_system
+
+/-- info: 'ActionCert.HarnessModels.h2_skill_ro_is_acyclic_static_order' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ActionCert.HarnessModels.h2_skill_ro_is_acyclic_static_order
+
+/-- info: 'ActionCert.HarnessModels.h2_load_skill_is_acyclic_step_order' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ActionCert.HarnessModels.h2_load_skill_is_acyclic_step_order
+
+/-- info: 'ActionCert.HarnessModels.cyclic_extensions_rejected_certified' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ActionCert.HarnessModels.cyclic_extensions_rejected_certified
 
 /-- info: 'ActionCert.HarnessModels.actioncert_wire_json_lf_hygiene' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in

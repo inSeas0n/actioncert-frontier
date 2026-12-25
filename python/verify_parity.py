@@ -290,14 +290,20 @@ def main(argv: list[str] | None = None) -> int:
         default=REPO_ROOT / "artifacts" / "parity_receipt.json",
         help="Output path for parity_receipt.json",
     )
+    parser.add_argument(
+        "--no-write",
+        action="store_true",
+        help="Skip writing parity_receipt.json to disk.",
+    )
     parser.add_argument("--strict", action="store_true", help="Exit nonzero on any mismatch.")
     parser.add_argument("--pretty", action="store_true", help="Pretty-print summary JSON to stdout.")
     args = parser.parse_args(argv)
 
     receipt = verify_golden_vectors(args.vectors)
-    args.write.parent.mkdir(parents=True, exist_ok=True)
     rendered = json.dumps(receipt, indent=2) + "\n"
-    args.write.write_text(rendered, encoding="utf-8", newline="\n")
+    if not args.no_write:
+        args.write.parent.mkdir(parents=True, exist_ok=True)
+        args.write.write_text(rendered, encoding="utf-8", newline="\n")
 
     if args.pretty:
         print(rendered, end="")

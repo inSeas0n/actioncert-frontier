@@ -35,15 +35,15 @@ EXPECTED_CORE_COMMIT = "a48bb7a7f45f06b4008528ef8910ff870c16e7d2"
 EXPECTED_CORE_SHA256 = "81612c0a66d0f6a78d5bf24e82d7f6deb6fae7819a8c57b4f40f1d01357256fc"
 EXPECTED_CORE_BYTES = 225993
 EXPECTED_TOTAL_VECTORS = 128
-EXPECTED_CHALLENGE_PINS = 37
-EXPECTED_VERIFY_AXIOMS_PINS = 127
+EXPECTED_CHALLENGE_PINS = 39
+EXPECTED_VERIFY_AXIOMS_PINS = 133
 EXPECTED_NEG_FILES = 12
 
 EXPECTED_MODULE_AXIOMS: dict[str, tuple[int, int]] = {
-    "ActionCert.CausalTranslation": (1, 11),
-    "ActionCert.Commutativity": (4, 4),
+    "ActionCert.CausalTranslation": (1, 12),
+    "ActionCert.Commutativity": (4, 5),
     "ActionCert.FixedAndUnique": (15, 7),
-    "ActionCert.HarnessModels": (6, 10),
+    "ActionCert.HarnessModels": (7, 13),
     "ActionCert.Preservation": (12, 14),
     "ActionCert.Semantics": (9, 10),
     "ActionCert.Syntax": (18, 4),
@@ -256,7 +256,7 @@ def run_verification(*, strict: bool = False, skip_lean_build: bool = False) -> 
         r["genuine_refutation"] for r in neg_results
     )
 
-    # 6. Anti-Goodhart Dual-TCB + 8/8 hard-negative self-tests + disk receipt parity
+    # 6. Anti-Goodhart Dual-TCB + 18/18 hard-negative self-tests + disk receipt parity
     tcb = scan_trust_boundary(REPO_ROOT, max_tier1_ratio=0.05)
     tcb_self = run_hard_negative_self_tests()
     tcb_disk_path = REPO_ROOT / "artifacts" / "trust_boundary_report.json"
@@ -274,7 +274,7 @@ def run_verification(*, strict: bool = False, skip_lean_build: bool = False) -> 
     tcb_ok = (
         bool(tcb["passed"])
         and bool(tcb_self["ok"])
-        and tcb_self["passed_cases"] == 8
+        and tcb_self["passed_cases"] == 18
         and tcb_disk_ok
     )
 

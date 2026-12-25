@@ -9,17 +9,17 @@
   "strata_4_project_owned": {
     "tier1_spec_loc": 37,
     "tier2_model_loc": 1104,
-    "disjoint_proof_lean_loc": 6288,
-    "safe_host_python_loc": 2190,
-    "total_project_owned_loc": 9619,
-    "tier1_ratio": 0.003847,
-    "tier1_percent": 0.3847
+    "disjoint_proof_lean_loc": 7059,
+    "safe_host_python_loc": 2514,
+    "total_project_owned_loc": 10714,
+    "tier1_ratio": 0.003453,
+    "tier1_percent": 0.3453
   },
   "stratum_5_vendored_canon": {
     "vendored_canon_loc": 4109,
-    "full_repo_loc": 13728,
-    "full_repo_tier1_ratio": 0.002695,
-    "full_repo_tier1_percent": 0.2695
+    "full_repo_loc": 14823,
+    "full_repo_tier1_ratio": 0.002496,
+    "full_repo_tier1_percent": 0.2496
   },
   "lean_holes_count": 0,
   "lean_holes": [],
@@ -29,12 +29,12 @@
     {
       "file": "lean/ActionCert/CausalTranslation.lean",
       "stratum": "stratum3_disjoint_proofs",
-      "code_loc": 1558
+      "code_loc": 1995
     },
     {
       "file": "lean/ActionCert/Commutativity.lean",
       "stratum": "stratum3_disjoint_proofs",
-      "code_loc": 655
+      "code_loc": 676
     },
     {
       "file": "lean/ActionCert/FixedAndUnique.lean",
@@ -44,7 +44,7 @@
     {
       "file": "lean/ActionCert/HarnessModels.lean",
       "stratum": "stratum3_disjoint_proofs",
-      "code_loc": 718
+      "code_loc": 992
     },
     {
       "file": "lean/ActionCert/Preservation.lean",
@@ -74,7 +74,7 @@
     {
       "file": "lean/Challenge.lean",
       "stratum": "stratum3_disjoint_proofs",
-      "code_loc": 259
+      "code_loc": 286
     },
     {
       "file": "lean/EmitGoldenVectors.lean",
@@ -89,22 +89,22 @@
     {
       "file": "lean/VerifyAxioms.lean",
       "stratum": "stratum3_disjoint_proofs",
-      "code_loc": 255
+      "code_loc": 267
     },
     {
       "file": "python/rat_ref.py",
       "stratum": "stratum4_safe_host",
-      "code_loc": 889
+      "code_loc": 942
     },
     {
       "file": "python/tests/test_actioncert_parity.py",
       "stratum": "stratum4_safe_host",
-      "code_loc": 191
+      "code_loc": 291
     },
     {
       "file": "python/verify_parity.py",
       "stratum": "stratum4_safe_host",
-      "code_loc": 280
+      "code_loc": 286
     },
     {
       "file": "scripts/build_comparator.py",
@@ -114,7 +114,7 @@
     {
       "file": "scripts/trust_audit.py",
       "stratum": "stratum4_safe_host",
-      "code_loc": 354
+      "code_loc": 519
     },
     {
       "file": "scripts/verify_all.py",
@@ -124,8 +124,8 @@
   ],
   "self_test": {
     "ok": true,
-    "total_cases": 8,
-    "passed_cases": 8,
+    "total_cases": 18,
+    "passed_cases": 18,
     "cases": [
       {
         "name": "anti_goodhart_vendor_excluded",
@@ -148,11 +148,51 @@
         "passed": true
       },
       {
+        "name": "reject_lean_sorry_in_interpolated_string",
+        "passed": true
+      },
+      {
+        "name": "reject_lean_sorry_in_format_interpolated_string",
+        "passed": true
+      },
+      {
+        "name": "reject_lean_sorry_after_raw_string_backslash",
+        "passed": true
+      },
+      {
+        "name": "reject_lean_axiom_unsafe_implemented_by_extern",
+        "passed": true
+      },
+      {
+        "name": "accept_benign_lean_interp_raw_and_print_axioms",
+        "passed": true
+      },
+      {
         "name": "reject_python_eval_after_string_literal",
         "passed": true
       },
       {
+        "name": "reject_python_multiline_eval_call",
+        "passed": true
+      },
+      {
+        "name": "reject_python_from_os_import_system",
+        "passed": true
+      },
+      {
+        "name": "reject_python_aliased_os_system",
+        "passed": true
+      },
+      {
+        "name": "reject_python_builtins_eval_and_ctypes",
+        "passed": true
+      },
+      {
         "name": "reject_python_shell_true_and_os_system",
+        "passed": true
+      },
+      {
+        "name": "reject_python_alias_eval_star_import_and_kwargs_shell",
         "passed": true
       },
       {

@@ -4,7 +4,7 @@
   "lean_toolchain": "leanprover/lean4:v4.37.0",
   "constellation_core_version": "1.5.0",
   "golden_vectors_relpath": "artifacts/golden_vectors.json",
-  "golden_vectors_sha256": "42c3053e2db736f1d6140ce25cd89758f0cb5096d6df8c2fd6da4f667818a3c5",
+  "golden_vectors_sha256": "410c062a6fd0612b0449c3e0393c8db335ba78fd0a5aa6afb29a0f2098916d62",
   "total_vectors": 128,
   "exact_matches": 128,
   "agreement_rate": 1.0,
