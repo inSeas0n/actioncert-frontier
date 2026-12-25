@@ -1,6 +1,7 @@
 # ActionCert — Pure-Init Lean 4.37.0 Verification of Reconfigurable Action Theories (`arXiv:2611.12300`)
 > Formal 6-theorem RAT tower (T1-T6), sharpness counterexamples, and 4 executable agent harness models (DeepSeek, Pi, OpenHands, Connectome Harness2) for Jianmin Ji (arXiv:2611.12300), consuming verbatim ConstellationCore v1.5.0 (CertComb, PairwiseWitness, Protocol, WireJson; 16 refs, 0 duplicates).
 > Author: Jordan D. Endres (Independent Researcher, Madison, WI, ORCID 0009-0007-1081-324X, https://jordanendres.com). AI: Gemini 4 Neon (XHigh). Independent research; not affiliated with USTC, Jianmin Ji, DeepSeek, OpenHands, Pi, Elsevier, Google/DeepMind/Alphabet, or Springer Nature.
+> Zenodo Archival DOI (`v1.0.0`): https://doi.org/10.5281/zenodo.25635930 | Concept DOI: https://doi.org/10.5281/zenodo.25635929 | GitHub: https://github.com/inSeas0n/actioncert-frontier
 
 ## Verified Metrics (0 B GPU)
 - Lean 4.37.0 (`lake_dir = "lean"`): 13 positive modules (12 project + 1 vendored `ConstellationCoreSingle.lean` v1.5.0, 47/47 Lake jobs, 0 Mathlib, 0 sorry, 0 native_decide)
