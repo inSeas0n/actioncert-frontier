@@ -17,6 +17,7 @@
 [![Golden Parity](https://img.shields.io/badge/Golden%20Vectors-128%2F128%20(r%3D1.0)-7C3AED)](artifacts/parity_receipt.json)
 [![Dual TCB](https://img.shields.io/badge/Tier--1%20Dual%20TCB-0.3847%25-C5221F)](docs/TRUSTED_BASE.md)
 [![License](https://img.shields.io/badge/License-MIT%20%7C%20CC0%20%7C%20CC--BY--4.0-465366)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25635930.svg)](https://doi.org/10.5281/zenodo.25635930)
 
 Pure-`Init` Lean `4.37.0` (`0` Mathlib, `0 sorry`, `0 native_decide`, `0 Classical.choice`, `0 Quot.sound`)
 formal verification and zero-dependency Python reference evaluator for **Jianmin Ji (`arXiv:2611.12300`)**,
